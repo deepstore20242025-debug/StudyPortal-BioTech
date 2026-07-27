@@ -1,0 +1,893 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Kho tài liệu | StudyPortal BioTech
+{% endblock %}
+
+{% block content %}
+
+<!-- ======================================================
+     HERO KHO TÀI LIỆU
+     ====================================================== -->
+<section class="downloads-hero">
+
+    <div class="container">
+
+        <div class="row align-items-center g-4">
+
+            <div class="col-lg-8">
+
+                <span class="page-eyebrow">
+                    <i class="fa-solid fa-folder-open"></i>
+                    THƯ VIỆN HỌC LIỆU
+                </span>
+
+                <h1>Kho tài liệu</h1>
+
+                <p>
+                    Tìm kiếm và tải xuống tài liệu PDF, Word, Excel,
+                    PowerPoint và ZIP phục vụ quá trình học tập,
+                    thực hành và nghiên cứu.
+                </p>
+
+                <div class="downloads-hero-meta">
+
+                    <span>
+                        <i class="fa-solid fa-file-lines"></i>
+                        {{ documents|length }} tài liệu
+                    </span>
+
+                    <span>
+                        <i class="fa-solid fa-cloud-arrow-down"></i>
+                        Tải xuống nhanh chóng
+                    </span>
+
+                    <span>
+                        <i class="fa-solid fa-shield-halved"></i>
+                        Nguồn học liệu tập trung
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="col-lg-4 d-none d-lg-block">
+
+                <div class="downloads-hero-illustration">
+
+                    <div class="downloads-main-folder">
+                        <i class="fa-solid fa-folder-open"></i>
+                    </div>
+
+                    <div class="download-floating-file file-pdf">
+                        <i class="fa-solid fa-file-pdf"></i>
+                        <span>PDF</span>
+                    </div>
+
+                    <div class="download-floating-file file-word">
+                        <i class="fa-solid fa-file-word"></i>
+                        <span>Word</span>
+                    </div>
+
+                    <div class="download-floating-file file-sheet">
+                        <i class="fa-solid fa-file-excel"></i>
+                        <span>Excel</span>
+                    </div>
+
+                    <div class="download-floating-file file-slide">
+                        <i class="fa-solid fa-file-powerpoint"></i>
+                        <span>Slide</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ======================================================
+     KHU VỰC KHO TÀI LIỆU
+     ====================================================== -->
+<section class="downloads-library-section">
+
+    <div class="container py-5">
+
+        <!-- Thống kê nhanh -->
+        <div class="downloads-stat-grid">
+
+            <article class="downloads-stat-card">
+
+                <div class="downloads-stat-icon">
+                    <i class="fa-solid fa-file-lines"></i>
+                </div>
+
+                <div>
+                    <strong>{{ documents|length }}</strong>
+                    <span>Tài liệu hiện có</span>
+                </div>
+
+            </article>
+
+
+            <article class="downloads-stat-card">
+
+                <div class="downloads-stat-icon">
+                    <i class="fa-solid fa-layer-group"></i>
+                </div>
+
+                <div>
+                    <strong>
+                        {{ documents|map(attribute='category')|unique|list|length }}
+                    </strong>
+                    <span>Chuyên mục</span>
+                </div>
+
+            </article>
+
+
+            <article class="downloads-stat-card">
+
+                <div class="downloads-stat-icon">
+                    <i class="fa-solid fa-cloud-arrow-down"></i>
+                </div>
+
+                <div>
+                    <strong>
+                        {{ documents|sum(attribute='download_count') }}
+                    </strong>
+                    <span>Tổng lượt tải</span>
+                </div>
+
+            </article>
+
+
+            <article class="downloads-stat-card">
+
+                <div class="downloads-stat-icon">
+                    <i class="fa-solid fa-database"></i>
+                </div>
+
+                <div>
+                    <strong>
+                        {{ (documents|sum(attribute='size_bytes') / 1024 / 1024)|round(1) }}
+                    </strong>
+                    <span>Tổng dung lượng MB</span>
+                </div>
+
+            </article>
+
+        </div>
+
+
+        <!-- Tiêu đề và bộ lọc -->
+        <div class="downloads-section-heading">
+
+            <div>
+
+                <span class="library-label">
+                    DANH SÁCH HỌC LIỆU
+                </span>
+
+                <h2>Khám phá tài liệu</h2>
+
+                <p>
+                    Sử dụng thanh tìm kiếm hoặc bộ lọc định dạng
+                    để nhanh chóng tìm thấy tài liệu cần thiết.
+                </p>
+
+            </div>
+
+            <div class="downloads-result-count">
+
+                <strong id="visibleDocumentCount">
+                    {{ documents|length }}
+                </strong>
+
+                <span>kết quả</span>
+
+            </div>
+
+        </div>
+
+
+        <!-- Thanh tìm kiếm -->
+        <form
+            class="downloads-filter-bar"
+            method="get"
+        >
+
+            <div class="downloads-search-field">
+
+                <i class="fa-solid fa-magnifying-glass"></i>
+
+                <input
+                    type="search"
+                    name="q"
+                    id="documentSearchInput"
+                    class="form-control"
+                    placeholder="Tìm theo tên tài liệu hoặc chuyên mục..."
+                    value="{{ request.args.get('q', '') }}"
+                    autocomplete="off"
+                >
+
+                {% if request.args.get('q') %}
+
+                    <a
+                        href="{{ request.path }}"
+                        class="downloads-clear-search"
+                        aria-label="Xóa nội dung tìm kiếm"
+                        title="Xóa tìm kiếm"
+                    >
+                        <i class="fa-solid fa-xmark"></i>
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+            <div class="downloads-filter-controls">
+
+                <select
+                    id="documentTypeFilter"
+                    class="form-select"
+                    aria-label="Lọc theo định dạng"
+                >
+                    <option value="all">
+                        Tất cả định dạng
+                    </option>
+
+                    <option value="pdf">PDF</option>
+                    <option value="doc">Word</option>
+                    <option value="docx">Word DOCX</option>
+                    <option value="xls">Excel</option>
+                    <option value="xlsx">Excel XLSX</option>
+                    <option value="ppt">PowerPoint</option>
+                    <option value="pptx">PowerPoint PPTX</option>
+                    <option value="zip">Tệp ZIP</option>
+                </select>
+
+                <select
+                    id="documentSort"
+                    class="form-select"
+                    aria-label="Sắp xếp tài liệu"
+                >
+                    <option value="default">
+                        Sắp xếp mặc định
+                    </option>
+
+                    <option value="name-asc">
+                        Tên A–Z
+                    </option>
+
+                    <option value="name-desc">
+                        Tên Z–A
+                    </option>
+
+                    <option value="downloads-desc">
+                        Tải nhiều nhất
+                    </option>
+
+                    <option value="size-desc">
+                        Dung lượng lớn nhất
+                    </option>
+
+                    <option value="date-desc">
+                        Cập nhật gần nhất
+                    </option>
+                </select>
+
+                <button
+                    class="btn downloads-search-button"
+                    type="submit"
+                >
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <span>Tìm kiếm</span>
+                </button>
+
+            </div>
+
+        </form>
+
+
+        <!-- Bộ lọc nhanh -->
+        <div class="downloads-quick-filters">
+
+            <button
+                type="button"
+                class="downloads-filter-chip active"
+                data-file-filter="all"
+            >
+                <i class="fa-solid fa-border-all"></i>
+                Tất cả
+            </button>
+
+            <button
+                type="button"
+                class="downloads-filter-chip"
+                data-file-filter="pdf"
+            >
+                <i class="fa-solid fa-file-pdf"></i>
+                PDF
+            </button>
+
+            <button
+                type="button"
+                class="downloads-filter-chip"
+                data-file-filter="word"
+            >
+                <i class="fa-solid fa-file-word"></i>
+                Word
+            </button>
+
+            <button
+                type="button"
+                class="downloads-filter-chip"
+                data-file-filter="excel"
+            >
+                <i class="fa-solid fa-file-excel"></i>
+                Excel
+            </button>
+
+            <button
+                type="button"
+                class="downloads-filter-chip"
+                data-file-filter="powerpoint"
+            >
+                <i class="fa-solid fa-file-powerpoint"></i>
+                PowerPoint
+            </button>
+
+            <button
+                type="button"
+                class="downloads-filter-chip"
+                data-file-filter="zip"
+            >
+                <i class="fa-solid fa-file-zipper"></i>
+                ZIP
+            </button>
+
+        </div>
+
+
+        {% if documents %}
+
+            <!-- Danh sách dạng card -->
+            <div
+                class="downloads-document-grid"
+                id="documentGrid"
+            >
+
+                {% for document in documents %}
+
+                    {% set file_type = document.file_type|lower %}
+
+                    {% if file_type == 'pdf' %}
+                        {% set type_group = 'pdf' %}
+                    {% elif file_type in ['doc', 'docx'] %}
+                        {% set type_group = 'word' %}
+                    {% elif file_type in ['xls', 'xlsx'] %}
+                        {% set type_group = 'excel' %}
+                    {% elif file_type in ['ppt', 'pptx'] %}
+                        {% set type_group = 'powerpoint' %}
+                    {% elif file_type == 'zip' %}
+                        {% set type_group = 'zip' %}
+                    {% else %}
+                        {% set type_group = 'other' %}
+                    {% endif %}
+
+                    <article
+                        class="download-document-card"
+                        data-document-card
+                        data-title="{{ document.title|lower }}"
+                        data-category="{{ document.category|lower }}"
+                        data-file-type="{{ file_type }}"
+                        data-file-group="{{ type_group }}"
+                        data-downloads="{{ document.download_count }}"
+                        data-size="{{ document.size_bytes }}"
+                        data-date="{{ document.updated_at.strftime('%Y%m%d') }}"
+                    >
+
+                        <!-- Biểu tượng định dạng -->
+                        <div class="download-document-visual {{ type_group }}">
+
+                            <div class="download-file-icon">
+
+                                {% if file_type == 'pdf' %}
+
+                                    <i class="fa-solid fa-file-pdf"></i>
+
+                                {% elif file_type in ['doc', 'docx'] %}
+
+                                    <i class="fa-solid fa-file-word"></i>
+
+                                {% elif file_type in ['xls', 'xlsx'] %}
+
+                                    <i class="fa-solid fa-file-excel"></i>
+
+                                {% elif file_type in ['ppt', 'pptx'] %}
+
+                                    <i class="fa-solid fa-file-powerpoint"></i>
+
+                                {% elif file_type == 'zip' %}
+
+                                    <i class="fa-solid fa-file-zipper"></i>
+
+                                {% else %}
+
+                                    <i class="fa-solid fa-file"></i>
+
+                                {% endif %}
+
+                            </div>
+
+                            <span class="download-file-extension">
+                                {{ document.file_type|upper }}
+                            </span>
+
+                            <div class="download-visual-decoration">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </div>
+
+                        </div>
+
+
+                        <!-- Nội dung -->
+                        <div class="download-document-content">
+
+                            <div class="download-card-top">
+
+                                <span class="download-category">
+                                    <i class="fa-solid fa-folder"></i>
+                                    {{ document.category }}
+                                </span>
+
+                                <button
+                                    type="button"
+                                    class="download-card-menu"
+                                    aria-label="Thông tin tài liệu"
+                                    title="Thông tin tài liệu"
+                                >
+                                    <i class="fa-solid fa-circle-info"></i>
+                                </button>
+
+                            </div>
+
+
+                            <h3 title="{{ document.title }}">
+                                {{ document.title }}
+                            </h3>
+
+
+                            <div class="download-document-meta">
+
+                                <div>
+
+                                    <i class="fa-solid fa-hard-drive"></i>
+
+                                    <span>
+                                        {% if document.size_bytes < 1024 %}
+                                            {{ document.size_bytes }} B
+                                        {% elif document.size_bytes < 1048576 %}
+                                            {{ (document.size_bytes / 1024)|round(1) }} KB
+                                        {% else %}
+                                            {{ (document.size_bytes / 1024 / 1024)|round(2) }} MB
+                                        {% endif %}
+                                    </span>
+
+                                </div>
+
+                                <div>
+
+                                    <i class="fa-regular fa-calendar"></i>
+
+                                    <span>
+                                        {{ document.updated_at.strftime('%d/%m/%Y') }}
+                                    </span>
+
+                                </div>
+
+                                <div>
+
+                                    <i class="fa-solid fa-download"></i>
+
+                                    <span>
+                                        {{ document.download_count }} lượt
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="download-card-footer">
+
+                                <div class="download-format-label">
+
+                                    <span class="format-dot {{ type_group }}"></span>
+
+                                    {{ document.file_type|upper }}
+
+                                </div>
+
+                                <a
+                                    class="btn download-primary-button"
+                                    href="{{ url_for(
+                                        'main.download_document',
+                                        document_id=document.id
+                                    ) }}"
+                                    download
+                                >
+                                    <i class="fa-solid fa-cloud-arrow-down"></i>
+                                    <span>Tải xuống</span>
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+
+            <!-- Không có kết quả lọc phía client -->
+            <div
+                class="downloads-filter-empty"
+                id="downloadsFilterEmpty"
+                hidden
+            >
+
+                <div class="downloads-filter-empty-icon">
+                    <i class="fa-solid fa-file-circle-xmark"></i>
+                </div>
+
+                <h3>Không tìm thấy tài liệu phù hợp</h3>
+
+                <p>
+                    Hãy thử thay đổi từ khóa, định dạng
+                    hoặc cách sắp xếp tài liệu.
+                </p>
+
+                <button
+                    type="button"
+                    class="btn downloads-reset-filter"
+                    id="resetDocumentFilters"
+                >
+                    <i class="fa-solid fa-rotate-left"></i>
+                    Đặt lại bộ lọc
+                </button>
+
+            </div>
+
+        {% else %}
+
+            <!-- Không có dữ liệu từ máy chủ -->
+            <div class="downloads-empty-state">
+
+                <div class="downloads-empty-illustration">
+
+                    <div class="downloads-empty-folder">
+                        <i class="fa-regular fa-folder-open"></i>
+                    </div>
+
+                    <span class="empty-paper paper-one"></span>
+                    <span class="empty-paper paper-two"></span>
+
+                </div>
+
+                <span class="empty-state-label">
+                    KHO TÀI LIỆU ĐANG TRỐNG
+                </span>
+
+                <h2>Chưa tìm thấy tài liệu</h2>
+
+                <p>
+                    Hiện chưa có tài liệu nào phù hợp với yêu cầu tìm kiếm.
+                    Hãy thử lại với từ khóa khác hoặc quay lại sau.
+                </p>
+
+                {% if request.args.get('q') %}
+
+                    <a
+                        href="{{ request.path }}"
+                        class="btn downloads-empty-button"
+                    >
+                        <i class="fa-solid fa-arrow-left"></i>
+                        Xem toàn bộ tài liệu
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        {% endif %}
+
+
+        {% if documents %}
+
+            <!-- Ghi chú sử dụng -->
+            <div class="downloads-library-note">
+
+                <div class="downloads-library-note-icon">
+                    <i class="fa-solid fa-circle-info"></i>
+                </div>
+
+                <div>
+
+                    <h3>Lưu ý khi tải tài liệu</h3>
+
+                    <p>
+                        Hãy kiểm tra định dạng và dung lượng trước khi tải.
+                        Một số tệp dung lượng lớn có thể cần thêm thời gian
+                        để hoàn tất quá trình tải xuống.
+                    </p>
+
+                </div>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+{{ super() }}
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const documentGrid =
+        document.getElementById("documentGrid");
+
+    if (!documentGrid) {
+        return;
+    }
+
+    const cards = Array.from(
+        documentGrid.querySelectorAll(
+            "[data-document-card]"
+        )
+    );
+
+    const typeSelect =
+        document.getElementById("documentTypeFilter");
+
+    const sortSelect =
+        document.getElementById("documentSort");
+
+    const quickFilterButtons =
+        document.querySelectorAll(
+            "[data-file-filter]"
+        );
+
+    const visibleCount =
+        document.getElementById(
+            "visibleDocumentCount"
+        );
+
+    const emptyState =
+        document.getElementById(
+            "downloadsFilterEmpty"
+        );
+
+    const resetButton =
+        document.getElementById(
+            "resetDocumentFilters"
+        );
+
+    let activeGroup = "all";
+
+
+    quickFilterButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+            activeGroup =
+                button.dataset.fileFilter;
+
+            quickFilterButtons.forEach(
+                (currentButton) => {
+                    currentButton.classList.remove(
+                        "active"
+                    );
+                }
+            );
+
+            button.classList.add("active");
+
+            if (typeSelect) {
+                typeSelect.value = "all";
+            }
+
+            applyFilters();
+        });
+    });
+
+
+    typeSelect?.addEventListener(
+        "change",
+        () => {
+            activeGroup = "all";
+
+            quickFilterButtons.forEach(
+                (button) => {
+                    button.classList.toggle(
+                        "active",
+                        button.dataset.fileFilter ===
+                        "all"
+                    );
+                }
+            );
+
+            applyFilters();
+        }
+    );
+
+
+    sortSelect?.addEventListener(
+        "change",
+        sortDocuments
+    );
+
+
+    resetButton?.addEventListener(
+        "click",
+        () => {
+            activeGroup = "all";
+
+            if (typeSelect) {
+                typeSelect.value = "all";
+            }
+
+            if (sortSelect) {
+                sortSelect.value = "default";
+            }
+
+            quickFilterButtons.forEach(
+                (button) => {
+                    button.classList.toggle(
+                        "active",
+                        button.dataset.fileFilter ===
+                        "all"
+                    );
+                }
+            );
+
+            cards.forEach((card) => {
+                card.hidden = false;
+            });
+
+            restoreDefaultOrder();
+            updateVisibleCount();
+        }
+    );
+
+
+    function applyFilters() {
+        const selectedType =
+            typeSelect?.value || "all";
+
+        cards.forEach((card) => {
+            const fileType =
+                card.dataset.fileType;
+
+            const fileGroup =
+                card.dataset.fileGroup;
+
+            const matchesQuickFilter =
+                activeGroup === "all" ||
+                fileGroup === activeGroup;
+
+            const matchesTypeSelect =
+                selectedType === "all" ||
+                fileType === selectedType;
+
+            card.hidden = !(
+                matchesQuickFilter &&
+                matchesTypeSelect
+            );
+        });
+
+        updateVisibleCount();
+    }
+
+
+    function sortDocuments() {
+        const sortValue =
+            sortSelect?.value || "default";
+
+        const sortedCards = [...cards];
+
+        if (sortValue === "name-asc") {
+            sortedCards.sort((a, b) =>
+                a.dataset.title.localeCompare(
+                    b.dataset.title,
+                    "vi"
+                )
+            );
+        }
+
+        if (sortValue === "name-desc") {
+            sortedCards.sort((a, b) =>
+                b.dataset.title.localeCompare(
+                    a.dataset.title,
+                    "vi"
+                )
+            );
+        }
+
+        if (sortValue === "downloads-desc") {
+            sortedCards.sort(
+                (a, b) =>
+                    Number(b.dataset.downloads) -
+                    Number(a.dataset.downloads)
+            );
+        }
+
+        if (sortValue === "size-desc") {
+            sortedCards.sort(
+                (a, b) =>
+                    Number(b.dataset.size) -
+                    Number(a.dataset.size)
+            );
+        }
+
+        if (sortValue === "date-desc") {
+            sortedCards.sort(
+                (a, b) =>
+                    Number(b.dataset.date) -
+                    Number(a.dataset.date)
+            );
+        }
+
+        if (sortValue === "default") {
+            restoreDefaultOrder();
+            return;
+        }
+
+        sortedCards.forEach((card) => {
+            documentGrid.appendChild(card);
+        });
+    }
+
+
+    function restoreDefaultOrder() {
+        cards.forEach((card) => {
+            documentGrid.appendChild(card);
+        });
+    }
+
+
+    function updateVisibleCount() {
+        const currentVisibleCards =
+            cards.filter((card) => !card.hidden);
+
+        if (visibleCount) {
+            visibleCount.textContent =
+                currentVisibleCards.length;
+        }
+
+        if (emptyState) {
+            emptyState.hidden =
+                currentVisibleCards.length > 0;
+        }
+    }
+
+
+    updateVisibleCount();
+});
+</script>
+
+{% endblock %}

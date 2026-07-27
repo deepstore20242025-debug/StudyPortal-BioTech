@@ -1,0 +1,306 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Hệ thống bài kiểm tra | StudyPortal BioTech
+{% endblock %}
+
+{% block content %}
+
+<!-- ======================================================
+     HERO BÀI KIỂM TRA
+     ====================================================== -->
+<section class="page-hero quiz-library-hero">
+    <div class="container">
+
+        <div class="row align-items-center g-4">
+
+            <div class="col-lg-8">
+
+                <span class="page-eyebrow">
+                    KIỂM TRA KIẾN THỨC
+                </span>
+
+                <h1>Hệ thống bài kiểm tra</h1>
+
+                <p>
+                    Đánh giá mức độ hiểu bài, củng cố kiến thức
+                    và theo dõi quá trình học tập của bạn.
+                </p>
+
+                <div class="quiz-hero-meta">
+
+                    <span>
+                        <i class="fa-solid fa-list-check"></i>
+                        {{ quizzes|length }} bài kiểm tra
+                    </span>
+
+                    <span>
+                        <i class="fa-solid fa-chart-line"></i>
+                        Theo dõi tiến bộ
+                    </span>
+
+                    <span>
+                        <i class="fa-solid fa-graduation-cap"></i>
+                        Củng cố kiến thức
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="col-lg-4 d-none d-lg-block">
+
+                <div class="quiz-hero-illustration">
+
+                    <div class="quiz-hero-main-icon">
+                        <i class="fa-solid fa-clipboard-question"></i>
+                    </div>
+
+                    <div class="quiz-floating-card quiz-floating-one">
+                        <i class="fa-solid fa-check"></i>
+                        <span>Đáp án</span>
+                    </div>
+
+                    <div class="quiz-floating-card quiz-floating-two">
+                        <i class="fa-solid fa-chart-column"></i>
+                        <span>Kết quả</span>
+                    </div>
+
+                    <div class="quiz-floating-card quiz-floating-three">
+                        <i class="fa-solid fa-brain"></i>
+                        <span>Kiến thức</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+</section>
+
+
+<!-- ======================================================
+     DANH SÁCH BÀI KIỂM TRA
+     ====================================================== -->
+<section class="quiz-library-section">
+
+    <div class="container py-5">
+
+        <div class="quiz-section-heading">
+
+            <div>
+                <span class="library-label">
+                    DANH SÁCH BÀI KIỂM TRA
+                </span>
+
+                <h2>Chọn bài kiểm tra</h2>
+
+                <p>
+                    Hoàn thành các bài trắc nghiệm để đánh giá
+                    và củng cố kiến thức chuyên ngành.
+                </p>
+            </div>
+
+            <div class="library-count quiz-count">
+                <strong>{{ quizzes|length }}</strong>
+                <span>bài kiểm tra</span>
+            </div>
+
+        </div>
+
+
+        <div class="row g-4">
+
+            {% for quiz in quizzes %}
+
+                <div class="col-md-6 col-xl-4">
+
+                    <article class="quiz-card modern-quiz-card">
+
+                        <!-- Phần đầu -->
+                        <div class="quiz-card-header">
+
+                            <div class="quiz-card-number">
+                                BÀI {{ '%02d'|format(loop.index) }}
+                            </div>
+
+                            <div class="quiz-card-icon">
+                                <i class="fa-solid fa-clipboard-question"></i>
+                            </div>
+
+                            <div class="quiz-card-decoration">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </div>
+
+                        </div>
+
+
+                        <!-- Nội dung -->
+                        <div class="quiz-card-content">
+
+                            <div class="quiz-card-top">
+
+                                <span class="quiz-type">
+                                    <i class="fa-solid fa-circle-question"></i>
+                                    Trắc nghiệm
+                                </span>
+
+                                <span class="quiz-status">
+                                    Sẵn sàng
+                                </span>
+
+                            </div>
+
+                            <h3>{{ quiz.title }}</h3>
+
+                            <p class="quiz-description">
+                                {{ quiz.description }}
+                            </p>
+
+
+                            <!-- Thông tin -->
+                            <div class="quiz-meta-grid">
+
+                                <div class="quiz-meta-item">
+                                    <div class="quiz-meta-icon">
+                                        <i class="fa-solid fa-list-ol"></i>
+                                    </div>
+
+                                    <div>
+                                        <span>Số câu hỏi</span>
+                                        <strong>
+                                            {{ quiz.questions|length }} câu
+                                        </strong>
+                                    </div>
+                                </div>
+
+                                <div class="quiz-meta-item">
+                                    <div class="quiz-meta-icon">
+                                        <i class="fa-regular fa-clock"></i>
+                                    </div>
+
+                                    <div>
+                                        <span>Thời lượng gợi ý</span>
+                                        <strong>
+                                            {{ quiz.questions|length * 2 }} phút
+                                        </strong>
+                                    </div>
+                                </div>
+
+                            </div>
+
+
+                            <!-- Thanh độ khó minh họa -->
+                            <div class="quiz-card-progress">
+
+                                <div class="quiz-progress-heading">
+                                    <span>
+                                        <i class="fa-solid fa-signal"></i>
+                                        Mức độ
+                                    </span>
+
+                                    <strong>
+                                        {% if quiz.questions|length <= 5 %}
+                                            Cơ bản
+                                        {% elif quiz.questions|length <= 10 %}
+                                            Trung bình
+                                        {% else %}
+                                            Nâng cao
+                                        {% endif %}
+                                    </strong>
+                                </div>
+
+                                <div class="quiz-progress-track">
+                                    <div
+                                        class="quiz-progress-fill
+                                        {% if quiz.questions|length <= 5 %}
+                                            basic
+                                        {% elif quiz.questions|length <= 10 %}
+                                            medium
+                                        {% else %}
+                                            advanced
+                                        {% endif %}"
+                                    ></div>
+                                </div>
+
+                            </div>
+
+
+                            <!-- Nút hành động -->
+                            <a
+                                class="btn quiz-start-button"
+                                href="{{ url_for(
+                                    'main.take_quiz',
+                                    quiz_id=quiz.id
+                                ) }}"
+                            >
+                                <span>Bắt đầu làm bài</span>
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </a>
+
+                        </div>
+
+                    </article>
+
+                </div>
+
+            {% else %}
+
+                <div class="col-12">
+
+                    <div class="empty-state quiz-empty-state">
+
+                        <div class="empty-state-icon">
+                            <i class="fa-solid fa-clipboard-question"></i>
+                        </div>
+
+                        <span class="empty-state-label">
+                            CHƯA CÓ BÀI KIỂM TRA
+                        </span>
+
+                        <h3>Danh sách hiện đang trống</h3>
+
+                        <p>
+                            Hiện chưa có bài kiểm tra nào được thêm vào hệ thống.
+                            Vui lòng quay lại sau.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+
+        {% if quizzes %}
+
+            <div class="quiz-learning-note">
+
+                <div class="quiz-learning-note-icon">
+                    <i class="fa-solid fa-lightbulb"></i>
+                </div>
+
+                <div>
+                    <h3>Mẹo làm bài hiệu quả</h3>
+
+                    <p>
+                        Đọc kỹ từng câu hỏi, loại bỏ các phương án không phù hợp
+                        và hoàn thành toàn bộ câu hỏi trước khi nộp bài.
+                    </p>
+                </div>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

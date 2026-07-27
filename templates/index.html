@@ -1,0 +1,399 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Trang chủ | StudyPortal BioTech
+{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+    <div class="container">
+        <div class="row align-items-center min-vh-75 py-5">
+
+            <div class="col-lg-7">
+                <div class="animate__animated animate__fadeInLeft">
+
+                    <span class="eyebrow">
+                        HỌC TẬP · NGHIÊN CỨU · SÁNG TẠO
+                    </span>
+
+                    <h1>
+                        Không gian học tập số dành cho
+                        <span>Công nghệ Sinh học</span>
+                    </h1>
+
+                    <p class="lead">
+                        Khám phá cẩm nang điện tử, thư viện video,
+                        bài kiểm tra, kho tài liệu, tra cứu phòng thí nghiệm
+                        và trợ lý AI trong một nền tảng duy nhất.
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-3 mt-4">
+                        <a
+                            class="btn btn-success btn-lg px-4"
+                            href="{{ url_for('main.handbook') }}"
+                        >
+                            <i class="fa-solid fa-book-open me-2"></i>
+                            Khám phá cẩm nang
+                        </a>
+
+                        <a
+                            class="btn btn-outline-success btn-lg px-4"
+                            href="{{ url_for('main.chatbot') }}"
+                        >
+                            <i class="fa-solid fa-robot me-2"></i>
+                            Hỏi trợ lý AI
+                        </a>
+                    </div>
+
+                    <div class="hero-trust mt-4">
+                        <div class="hero-trust-item">
+                            <i class="fa-solid fa-circle-check"></i>
+                            Học tập linh hoạt
+                        </div>
+
+                        <div class="hero-trust-item">
+                            <i class="fa-solid fa-circle-check"></i>
+                            Nội dung chuyên ngành
+                        </div>
+
+                        <div class="hero-trust-item">
+                            <i class="fa-solid fa-circle-check"></i>
+                            Hỗ trợ AI
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="col-lg-5 text-center">
+                <div class="animate__animated animate__fadeInRight">
+
+                    <div class="hero-visual">
+                        <div class="hero-orb">
+                            <i class="fa-solid fa-dna"></i>
+                        </div>
+
+                        <div class="floating-badge badge-book">
+                            <i class="fa-solid fa-book-open"></i>
+                            Ebook
+                        </div>
+
+                        <div class="floating-badge badge-ai">
+                            <i class="fa-solid fa-robot"></i>
+                            AI Chat
+                        </div>
+
+                        <div class="floating-badge badge-lab">
+                            <i class="fa-solid fa-flask-vial"></i>
+                            Phòng lab
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+
+<!-- THỐNG KÊ -->
+<section class="stats-section">
+    <div class="container py-5">
+        <div class="row g-4">
+
+            {% set stat_items = [
+                ('documents', 'Tài liệu học tập', 'book'),
+                ('videos', 'Video bài giảng', 'video'),
+                ('quizzes', 'Bài kiểm tra', 'clipboard-check')
+            ] %}
+
+            {% for key, label, icon in stat_items %}
+                <div class="col-md-4">
+                    <div class="stat-card">
+
+                        <div class="stat-icon">
+                            <i class="fa-solid fa-{{ icon }}"></i>
+                        </div>
+
+                        <div>
+                            <strong>{{ stats[key] }}</strong>
+                            <span>{{ label }}</span>
+                        </div>
+
+                    </div>
+                </div>
+            {% endfor %}
+
+        </div>
+    </div>
+</section>
+
+
+<!-- GIỚI THIỆU -->
+<section class="container py-5">
+    <div class="row align-items-center g-5">
+
+        <div class="col-lg-6">
+            <div class="section-heading mb-0">
+                <span>NỀN TẢNG HỌC TẬP</span>
+
+                <h2>
+                    Học Công nghệ Sinh học theo cách trực quan hơn
+                </h2>
+
+                <p>
+                    StudyPortal BioTech được xây dựng để hỗ trợ sinh viên
+                    tiếp cận kiến thức chuyên ngành nhanh hơn, dễ hiểu hơn
+                    và có thể học tập mọi lúc trên máy tính hoặc điện thoại.
+                </p>
+
+                <div class="intro-checklist">
+
+                    <div>
+                        <i class="fa-solid fa-check"></i>
+                        Tài liệu được phân loại rõ ràng
+                    </div>
+
+                    <div>
+                        <i class="fa-solid fa-check"></i>
+                        Video học tập dễ tìm kiếm
+                    </div>
+
+                    <div>
+                        <i class="fa-solid fa-check"></i>
+                        Bài kiểm tra có chấm điểm
+                    </div>
+
+                    <div>
+                        <i class="fa-solid fa-check"></i>
+                        Tra cứu hóa chất và thiết bị
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="intro-visual">
+
+                <div class="intro-main-card">
+                    <div class="intro-card-icon">
+                        <i class="fa-solid fa-microscope"></i>
+                    </div>
+
+                    <h3>Học tập gắn với thực hành</h3>
+
+                    <p>
+                        Kết hợp kiến thức lý thuyết, tài liệu chuyên ngành,
+                        video hướng dẫn và dữ liệu phòng thí nghiệm.
+                    </p>
+                </div>
+
+                <div class="intro-mini-card intro-mini-one">
+                    <i class="fa-solid fa-vial"></i>
+                    Hóa chất
+                </div>
+
+                <div class="intro-mini-card intro-mini-two">
+                    <i class="fa-solid fa-file-pdf"></i>
+                    Ebook
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</section>
+
+
+<!-- TÍNH NĂNG -->
+<section class="features-section py-5">
+    <div class="container">
+
+        <div class="section-heading text-center mx-auto">
+            <span>TÍNH NĂNG NỔI BẬT</span>
+
+            <h2>
+                Mọi công cụ học tập bạn cần
+            </h2>
+
+            <p>
+                Một hệ sinh thái học tập tích hợp cho sinh viên
+                Công nghệ Sinh học.
+            </p>
+        </div>
+
+        <div class="row g-4">
+
+            {% set feature_items = [
+                (
+                    'Cẩm nang điện tử',
+                    'Đọc PDF, ghi chú, đánh dấu và sử dụng chế độ toàn màn hình.',
+                    'book-open',
+                    'main.handbook'
+                ),
+                (
+                    'Thư viện Video',
+                    'Hỗ trợ MP4, YouTube, Vimeo và lưu tiến độ đang xem.',
+                    'circle-play',
+                    'main.videos'
+                ),
+                (
+                    'AI Chatbot',
+                    'Hỏi đáp kiến thức, Markdown, code highlight và tải tệp.',
+                    'robot',
+                    'main.chatbot'
+                ),
+                (
+                    'Tra cứu hóa chất',
+                    'Xem công thức, CAS, tính chất, an toàn và bảo quản.',
+                    'flask-vial',
+                    'main.chemicals'
+                ),
+                (
+                    'Thiết bị phòng lab',
+                    'Tra cứu nguyên lý, thông số, công dụng và lưu ý an toàn.',
+                    'microscope',
+                    'main.equipments'
+                ),
+                (
+                    'Bài kiểm tra',
+                    'Làm bài, chấm điểm, xem đáp án và lịch sử kết quả.',
+                    'clipboard-question',
+                    'main.quizzes'
+                )
+            ] %}
+
+            {% for title, description, icon, endpoint in feature_items %}
+                <div class="col-md-6 col-lg-4">
+                    <a
+                        class="feature-card"
+                        href="{{ url_for(endpoint) }}"
+                    >
+
+                        <div class="feature-icon">
+                            <i class="fa-solid fa-{{ icon }}"></i>
+                        </div>
+
+                        <h4>{{ title }}</h4>
+
+                        <p>{{ description }}</p>
+
+                        <span class="feature-link">
+                            Truy cập
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </span>
+
+                    </a>
+                </div>
+            {% endfor %}
+
+        </div>
+    </div>
+</section>
+
+
+<!-- QUY TRÌNH HỌC -->
+<section class="container py-5">
+    <div class="section-heading text-center mx-auto">
+        <span>QUY TRÌNH HỌC TẬP</span>
+
+        <h2>
+            Bắt đầu chỉ trong ba bước
+        </h2>
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-md-4">
+            <div class="step-card">
+                <div class="step-number">01</div>
+
+                <div class="step-icon">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </div>
+
+                <h4>Tìm nội dung</h4>
+
+                <p>
+                    Chọn cẩm nang, video, tài liệu hoặc chủ đề bạn muốn học.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="step-card">
+                <div class="step-number">02</div>
+
+                <div class="step-icon">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+
+                <h4>Học và thực hành</h4>
+
+                <p>
+                    Đọc tài liệu, xem video và sử dụng trợ lý AI hỗ trợ.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="step-card">
+                <div class="step-number">03</div>
+
+                <div class="step-icon">
+                    <i class="fa-solid fa-chart-line"></i>
+                </div>
+
+                <h4>Kiểm tra kết quả</h4>
+
+                <p>
+                    Làm bài kiểm tra và theo dõi tiến độ học tập của bạn.
+                </p>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+
+<!-- CTA -->
+<section class="container py-5">
+    <div class="cta-section">
+
+        <div class="row align-items-center g-4">
+
+            <div class="col-lg-8">
+                <span class="cta-eyebrow">
+                    BẮT ĐẦU HỌC NGAY
+                </span>
+
+                <h2>
+                    Sẵn sàng nâng cao kiến thức Công nghệ Sinh học?
+                </h2>
+
+                <p>
+                    Khám phá kho tài liệu, video, bài kiểm tra
+                    và trợ lý AI của StudyPortal BioTech.
+                </p>
+            </div>
+
+            <div class="col-lg-4 text-lg-end">
+                <a
+                    class="btn btn-light btn-lg px-4"
+                    href="{{ url_for('main.handbook') }}"
+                >
+                    <i class="fa-solid fa-rocket me-2"></i>
+                    Bắt đầu khám phá
+                </a>
+            </div>
+
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,15 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.log
+
+.env
+.env.*
+.vscode/
+.idea/
+
+encoding_backup/
+.pytest_cache/
+instance/

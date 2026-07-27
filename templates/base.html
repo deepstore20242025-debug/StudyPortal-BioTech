@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="vi" data-bs-theme="light">
+<head>
+    <meta charset="utf-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
+
+    <meta
+        name="csrf-token"
+        content="{{ csrf_token() }}"
+    >
+
+    <meta
+        name="description"
+        content="StudyPortal BioTech - Nền tảng học tập số dành cho sinh viên Công nghệ Sinh học."
+    >
+
+    <title>
+        {% block title %}StudyPortal BioTech{% endblock %}
+    </title>
+
+    <link
+        rel="preconnect"
+        href="https://fonts.googleapis.com"
+    >
+
+    <link
+        rel="preconnect"
+        href="https://fonts.gstatic.com"
+        crossorigin
+    >
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto+Slab:wght@600;700&display=swap"
+        rel="stylesheet"
+    >
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    >
+
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"
+    >
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+    {% block head %}{% endblock %}
+</head>
+
+<body>
+    <div class="page-wrapper">
+
+        <!-- Thanh điều hướng -->
+        <nav class="navbar navbar-expand-xl sticky-top glass-nav">
+            <div class="container">
+
+                <a
+                    class="navbar-brand d-flex align-items-center gap-2"
+                    href="{{ url_for('main.home') }}"
+                    aria-label="Trang chủ StudyPortal"
+                >
+                    <span class="brand-icon">
+                        <i class="fa-solid fa-dna"></i>
+                    </span>
+
+                    <span class="brand-text">
+                        StudyPortal
+                        <small>BioTech</small>
+                    </span>
+                </a>
+
+                <button
+                    class="navbar-toggler border-0 shadow-none"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#mainNavigation"
+                    aria-controls="mainNavigation"
+                    aria-expanded="false"
+                    aria-label="Mở menu"
+                >
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div
+                    id="mainNavigation"
+                    class="collapse navbar-collapse"
+                >
+                    <ul class="navbar-nav ms-auto align-items-xl-center gap-xl-1">
+
+                        {% set navigation_items = [
+                            ('main.handbook', 'Cẩm nang', 'book-open'),
+                            ('main.videos', 'Video', 'circle-play'),
+                            ('main.chatbot', 'AI Chat', 'robot'),
+                            ('main.quizzes', 'Kiểm tra', 'clipboard-question'),
+                            ('main.downloads', 'Tài liệu', 'folder-open'),
+                            ('main.chemicals', 'Hóa chất', 'flask-vial'),
+                            ('main.equipments', 'Thiết bị', 'microscope')
+                        ] %}
+
+                        {% for endpoint, label, icon in navigation_items %}
+                            <li class="nav-item">
+                                <a
+                                    class="nav-link
+                                    {% if request.endpoint == endpoint %}
+                                        active
+                                    {% endif %}"
+                                    href="{{ url_for(endpoint) }}"
+                                >
+                                    <i class="fa-solid fa-{{ icon }} me-1"></i>
+                                    <span>{{ label }}</span>
+                                </a>
+                            </li>
+                        {% endfor %}
+
+                        <li class="nav-item ms-xl-1">
+                            <button
+                                type="button"
+                                class="theme-toggle"
+                                id="themeToggle"
+                                aria-label="Chuyển chế độ sáng tối"
+                                title="Chuyển chế độ sáng tối"
+                            >
+                                <i
+                                    class="fa-solid fa-moon"
+                                    id="themeIcon"
+                                ></i>
+                            </button>
+                        </li>
+
+                        {% if current_user.is_authenticated %}
+
+                            {% if current_user.is_admin %}
+                                <li class="nav-item ms-xl-1">
+                                    <a
+                                        class="btn btn-outline-success btn-sm nav-action-btn"
+                                        href="{{ url_for('admin.dashboard') }}"
+                                    >
+                                        <i class="fa-solid fa-gauge-high me-1"></i>
+                                        Admin
+                                    </a>
+                                </li>
+                            {% endif %}
+
+                            <li class="nav-item ms-xl-1">
+                                <a
+                                    class="btn btn-success btn-sm nav-action-btn"
+                                    href="{{ url_for('auth.logout') }}"
+                                >
+                                    <i class="fa-solid fa-right-from-bracket me-1"></i>
+                                    Đăng xuất
+                                </a>
+                            </li>
+
+                        {% else %}
+
+                            <li class="nav-item ms-xl-1">
+                                <a
+                                    class="btn btn-success btn-sm nav-action-btn"
+                                    href="{{ url_for('auth.login') }}"
+                                >
+                                    <i class="fa-solid fa-user me-1"></i>
+                                    Đăng nhập
+                                </a>
+                            </li>
+
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Thông báo hệ thống -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <section
+                    class="flash-message-area"
+                    aria-label="Thông báo"
+                >
+                    <div class="container pt-3">
+                        {% for category, message in messages %}
+                            <div
+                                class="alert alert-{{ category }}
+                                       alert-dismissible fade show
+                                       shadow-sm border-0
+                                       animate__animated
+                                       animate__fadeInDown"
+                                role="alert"
+                            >
+                                <div class="d-flex align-items-center gap-2">
+                                    {% if category == 'success' %}
+                                        <i class="fa-solid fa-circle-check"></i>
+                                    {% elif category == 'danger' %}
+                                        <i class="fa-solid fa-circle-exclamation"></i>
+                                    {% elif category == 'warning' %}
+                                        <i class="fa-solid fa-triangle-exclamation"></i>
+                                    {% else %}
+                                        <i class="fa-solid fa-circle-info"></i>
+                                    {% endif %}
+
+                                    <span>{{ message }}</span>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    class="btn-close"
+                                    data-bs-dismiss="alert"
+                                    aria-label="Đóng thông báo"
+                                ></button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </section>
+            {% endif %}
+        {% endwith %}
+
+        <!-- Nội dung chính -->
+        <main class="main-content">
+            {% block content %}{% endblock %}
+        </main>
+
+        <!-- Chân trang -->
+        <footer class="footer">
+            <div class="container py-5">
+                <div class="row g-4">
+
+                    <div class="col-lg-5 col-md-6">
+                        <a
+                            class="footer-brand d-inline-flex align-items-center gap-2 mb-3"
+                            href="{{ url_for('main.home') }}"
+                        >
+                            <span class="brand-icon">
+                                <i class="fa-solid fa-dna"></i>
+                            </span>
+
+                            <span>
+                                <strong>StudyPortal BioTech</strong>
+                            </span>
+                        </a>
+
+                        <p class="footer-description">
+                            Nền tảng học tập số tích hợp dành cho sinh viên
+                            Công nghệ Sinh học, hỗ trợ học tập, nghiên cứu,
+                            kiểm tra và tra cứu phòng thí nghiệm.
+                        </p>
+
+                        <div class="footer-socials">
+                            <a
+                                href="#"
+                                aria-label="Facebook"
+                                title="Facebook"
+                            >
+                                <i class="fa-brands fa-facebook-f"></i>
+                            </a>
+
+                            <a
+                                href="#"
+                                aria-label="YouTube"
+                                title="YouTube"
+                            >
+                                <i class="fa-brands fa-youtube"></i>
+                            </a>
+
+                            <a
+                                href="#"
+                                aria-label="GitHub"
+                                title="GitHub"
+                            >
+                                <i class="fa-brands fa-github"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-2 col-md-6">
+                        <h6 class="footer-title">
+                            Học tập
+                        </h6>
+
+                        <div class="footer-links">
+                            <a href="{{ url_for('main.handbook') }}">
+                                Cẩm nang
+                            </a>
+
+                            <a href="{{ url_for('main.videos') }}">
+                                Video
+                            </a>
+
+                            <a href="{{ url_for('main.quizzes') }}">
+                                Bài kiểm tra
+                            </a>
+
+                            <a href="{{ url_for('main.downloads') }}">
+                                Kho tài liệu
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-2 col-md-6">
+                        <h6 class="footer-title">
+                            Phòng thí nghiệm
+                        </h6>
+
+                        <div class="footer-links">
+                            <a href="{{ url_for('main.chemicals') }}">
+                                Tra cứu hóa chất
+                            </a>
+
+                            <a href="{{ url_for('main.equipments') }}">
+                                Tra cứu thiết bị
+                            </a>
+
+                            <a href="{{ url_for('main.chatbot') }}">
+                                Trợ lý AI
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-3 col-md-6">
+                        <h6 class="footer-title">
+                            Công nghệ sử dụng
+                        </h6>
+
+                        <div class="technology-badges">
+                            <span>Flask</span>
+                            <span>SQLite</span>
+                            <span>Bootstrap 5</span>
+                            <span>Chart.js</span>
+                            <span>PDF.js</span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <hr class="footer-divider">
+
+                <div
+                    class="d-flex flex-column flex-md-row
+                           justify-content-between
+                           align-items-center gap-2"
+                >
+                    <p class="footer-copyright mb-0">
+                        © 2026 StudyPortal BioTech.
+                        Thiết kế cho giáo dục và nghiên cứu.
+                    </p>
+
+                    <p class="footer-version mb-0">
+                        Phiên bản 2.0
+                    </p>
+                </div>
+            </div>
+        </footer>
+
+        <!-- Nút quay về đầu trang -->
+        <button
+            type="button"
+            id="backToTop"
+            class="back-to-top"
+            aria-label="Quay về đầu trang"
+            title="Quay về đầu trang"
+        >
+            <i class="fa-solid fa-arrow-up"></i>
+        </button>
+
+    </div>
+
+    <script
+        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    ></script>
+
+    <script
+        src="{{ url_for('static', filename='js/app.js') }}"
+    ></script>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

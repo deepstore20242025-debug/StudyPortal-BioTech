@@ -1,0 +1,940 @@
+{% extends 'base.html' %}
+
+{% block title %}
+{{ quiz.title }} | StudyPortal BioTech
+{% endblock %}
+
+{% block content %}
+
+<section class="take-quiz-page">
+
+    <div class="container py-5">
+
+        <!-- HEADER -->
+        <header class="take-quiz-header">
+
+            <div class="take-quiz-header-content">
+
+                <span class="take-quiz-eyebrow">
+                    <i class="fa-solid fa-clipboard-question"></i>
+                    BÀI KIỂM TRA
+                </span>
+
+                <h1>{{ quiz.title }}</h1>
+
+                <p>{{ quiz.description }}</p>
+
+                <div class="take-quiz-meta">
+
+                    <span>
+                        <i class="fa-solid fa-list-ol"></i>
+                        {{ quiz.questions|length }} câu hỏi
+                    </span>
+
+                    <span>
+                        <i class="fa-regular fa-clock"></i>
+                        Khoảng {{ quiz.questions|length * 2 }} phút
+                    </span>
+
+                    <span>
+                        <i class="fa-solid fa-shield-halved"></i>
+                        Kết quả được chấm tự động
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="take-quiz-header-icon">
+                <i class="fa-solid fa-brain"></i>
+            </div>
+
+        </header>
+
+
+        {% if result %}
+
+            <!-- ==================================================
+                 KẾT QUẢ
+                 ================================================== -->
+            <section class="quiz-result-section">
+
+                <div class="result-card modern-result-card">
+
+                    <div class="result-summary">
+
+                        <div class="result-score-circle">
+
+                            <div>
+                                <strong>{{ result.score }}</strong>
+                                <span>/10</span>
+                            </div>
+
+                        </div>
+
+                        <div class="result-summary-content">
+
+                            <span class="result-label">
+                                KẾT QUẢ BÀI KIỂM TRA
+                            </span>
+
+                            <h2>
+                                {% if result.score >= 8 %}
+                                    Kết quả rất tốt!
+                                {% elif result.score >= 6.5 %}
+                                    Bạn đã hoàn thành tốt
+                                {% elif result.score >= 5 %}
+                                    Bạn đã đạt yêu cầu
+                                {% else %}
+                                    Hãy ôn tập thêm
+                                {% endif %}
+                            </h2>
+
+                            <p>
+                                Bạn đạt
+                                <strong>{{ result.score }}/10 điểm</strong>
+                                trong bài kiểm tra “{{ quiz.title }}”.
+                            </p>
+
+                            <div class="result-status-badge
+                                {% if result.score >= 8 %}
+                                    excellent
+                                {% elif result.score >= 5 %}
+                                    passed
+                                {% else %}
+                                    failed
+                                {% endif %}
+                            ">
+                                {% if result.score >= 8 %}
+                                    <i class="fa-solid fa-trophy"></i>
+                                    Xuất sắc
+                                {% elif result.score >= 5 %}
+                                    <i class="fa-solid fa-circle-check"></i>
+                                    Đạt yêu cầu
+                                {% else %}
+                                    <i class="fa-solid fa-book-open"></i>
+                                    Cần ôn tập
+                                {% endif %}
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="result-chart-wrapper">
+
+                        <canvas
+                            id="resultChart"
+                            height="150"
+                        ></canvas>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Thanh hành động kết quả -->
+                <div class="result-actions">
+
+                    <a
+                        href="{{ request.path }}"
+                        class="btn result-retry-button"
+                    >
+                        <i class="fa-solid fa-rotate-right"></i>
+                        Làm lại bài
+                    </a>
+
+                    <a
+                        href="{{ url_for('main.quizzes') }}"
+                        class="btn result-back-button"
+                    >
+                        <i class="fa-solid fa-arrow-left"></i>
+                        Danh sách bài kiểm tra
+                    </a>
+
+                </div>
+
+
+                <!-- CHI TIẾT ĐÁP ÁN -->
+                <div class="review-section-heading">
+
+                    <div>
+                        <span class="library-label">
+                            XEM LẠI ĐÁP ÁN
+                        </span>
+
+                        <h2>Phân tích từng câu hỏi</h2>
+
+                        <p>
+                            Kiểm tra đáp án đúng và phần giải thích
+                            để củng cố lại kiến thức.
+                        </p>
+                    </div>
+
+                    <div class="review-count">
+                        <strong>{{ result.review|length }}</strong>
+                        <span>câu hỏi</span>
+                    </div>
+
+                </div>
+
+
+                <div class="review-list">
+
+                    {% for review in result.review %}
+
+                        <article class="review-card
+                            {{ 'correct' if review.is_correct else 'wrong' }}
+                        ">
+
+                            <div class="review-card-status">
+
+                                {% if review.is_correct %}
+                                    <i class="fa-solid fa-check"></i>
+                                {% else %}
+                                    <i class="fa-solid fa-xmark"></i>
+                                {% endif %}
+
+                            </div>
+
+                            <div class="review-card-content">
+
+                                <div class="review-card-heading">
+
+                                    <span>
+                                        CÃ‚U {{ '%02d'|format(loop.index) }}
+                                    </span>
+
+                                    <strong>
+                                        {% if review.is_correct %}
+                                            Trả lời đúng
+                                        {% else %}
+                                            Trả lời chưa đúng
+                                        {% endif %}
+                                    </strong>
+
+                                </div>
+
+                                <h3>
+                                    {{ loop.index }}. {{ review.question }}
+                                </h3>
+
+                                <div class="correct-answer-box">
+
+                                    <div class="correct-answer-icon">
+                                        <i class="fa-solid fa-circle-check"></i>
+                                    </div>
+
+                                    <div>
+                                        <span>Đáp án đúng</span>
+                                        <p>{{ review.correct }}</p>
+                                    </div>
+
+                                </div>
+
+                                {% if review.explanation %}
+                                    <div class="review-explanation">
+
+                                        <div class="review-explanation-title">
+                                            <i class="fa-solid fa-lightbulb"></i>
+                                            Giải thích
+                                        </div>
+
+                                        <p>{{ review.explanation }}</p>
+
+                                    </div>
+                                {% endif %}
+
+                            </div>
+
+                        </article>
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
+
+        {% else %}
+
+            <!-- ==================================================
+                 FORM LÀM BÀI
+                 ================================================== -->
+            <div class="take-quiz-layout">
+
+                <!-- SIDEBAR ĐIỀU HƯỚNG -->
+                <aside class="quiz-navigation-panel">
+
+                    <div class="quiz-navigation-sticky">
+
+                        <div class="quiz-progress-overview">
+
+                            <div class="quiz-progress-circle">
+                                <strong id="answeredCount">0</strong>
+                                <span>/ {{ quiz.questions|length }}</span>
+                            </div>
+
+                            <div>
+                                <h3>Tiến độ làm bài</h3>
+                                <p>
+                                    Câu hỏi đã trả lời
+                                </p>
+                            </div>
+
+                        </div>
+
+                        <div class="quiz-overall-progress">
+                            <div
+                                id="quizProgressBar"
+                                class="quiz-overall-progress-fill"
+                            ></div>
+                        </div>
+
+
+                        <div class="quiz-navigation-heading">
+                            <span>ĐIỀU HƯỚNG CÂU HỎI</span>
+                        </div>
+
+                        <div class="quiz-question-navigation">
+
+                            {% for question in quiz.questions %}
+
+                                <button
+                                    type="button"
+                                    class="quiz-navigation-button"
+                                    data-question-nav="{{ question.id }}"
+                                    data-target="question-{{ question.id }}"
+                                    aria-label="Đi đến câu {{ loop.index }}"
+                                >
+                                    {{ loop.index }}
+                                </button>
+
+                            {% endfor %}
+
+                        </div>
+
+
+                        <div class="quiz-navigation-legend">
+
+                            <div>
+                                <span class="legend-dot current"></span>
+                                Đang xem
+                            </div>
+
+                            <div>
+                                <span class="legend-dot answered"></span>
+                                Đã trả lời
+                            </div>
+
+                            <div>
+                                <span class="legend-dot unanswered"></span>
+                                Chưa trả lời
+                            </div>
+
+                        </div>
+
+
+                        <button
+                            type="button"
+                            class="btn quiz-sidebar-submit"
+                            id="sidebarSubmitButton"
+                        >
+                            <i class="fa-solid fa-paper-plane"></i>
+                            Nộp bài
+                        </button>
+
+                    </div>
+
+                </aside>
+
+
+                <!-- DANH SÁCH CÂU HỎI -->
+                <main class="quiz-question-area">
+
+                    <form
+                        method="post"
+                        id="quizForm"
+                        novalidate
+                    >
+
+                        <input
+                            type="hidden"
+                            name="csrf_token"
+                            value="{{ csrf_token() }}"
+                        >
+
+
+                        {% for question in quiz.questions %}
+
+                            <article
+                                class="question-card modern-question-card"
+                                id="question-{{ question.id }}"
+                                data-question-card="{{ question.id }}"
+                            >
+
+                                <div class="question-card-header">
+
+                                    <div class="question-number">
+                                        <span>CÂU HỎI</span>
+                                        <strong>
+                                            {{ '%02d'|format(loop.index) }}
+                                        </strong>
+                                    </div>
+
+                                    <div class="question-status"
+                                         data-question-status="{{ question.id }}">
+                                        <i class="fa-regular fa-circle"></i>
+                                        Chưa trả lời
+                                    </div>
+
+                                </div>
+
+                                <h2 class="question-prompt">
+                                    {{ question.prompt }}
+                                </h2>
+
+                                <div class="question-divider"></div>
+
+                                <div
+                                    class="answer-list"
+                                    role="radiogroup"
+                                    aria-label="Đáp án câu {{ loop.index }}"
+                                >
+
+                                    {% for answer in question.answers %}
+
+                                        <label class="answer-option modern-answer-option">
+
+                                            <input
+                                                type="radio"
+                                                name="question_{{ question.id }}"
+                                                value="{{ answer.id }}"
+                                                data-question-id="{{ question.id }}"
+                                            >
+
+                                            <span class="answer-radio-indicator">
+                                                <i class="fa-solid fa-check"></i>
+                                            </span>
+
+                                            <span class="answer-letter">
+                                                {{ ['A', 'B', 'C', 'D', 'E', 'F'][loop.index0] }}
+                                            </span>
+
+                                            <span class="answer-content">
+                                                {{ answer.content }}
+                                            </span>
+
+                                        </label>
+
+                                    {% endfor %}
+
+                                </div>
+
+
+                                <div class="question-card-footer">
+
+                                    {% if not loop.first %}
+                                        <button
+                                            type="button"
+                                            class="question-nav-action previous"
+                                            data-scroll-target="question-{{ quiz.questions[loop.index0 - 1].id }}"
+                                        >
+                                            <i class="fa-solid fa-arrow-left"></i>
+                                            Câu trước
+                                        </button>
+                                    {% else %}
+                                        <span></span>
+                                    {% endif %}
+
+
+                                    {% if not loop.last %}
+                                        <button
+                                            type="button"
+                                            class="question-nav-action next"
+                                            data-scroll-target="question-{{ quiz.questions[loop.index0 + 1].id }}"
+                                        >
+                                            Câu tiếp theo
+                                            <i class="fa-solid fa-arrow-right"></i>
+                                        </button>
+                                    {% endif %}
+
+                                </div>
+
+                            </article>
+
+                        {% endfor %}
+
+
+                        <!-- KHU VỰC NỘP BÀI -->
+                        <section class="quiz-submit-section">
+
+                            <div class="quiz-submit-icon">
+                                <i class="fa-solid fa-flag-checkered"></i>
+                            </div>
+
+                            <div class="quiz-submit-content">
+
+                                <span class="quiz-submit-label">
+                                    HOÀN THÀNH BÀI KIỂM TRA
+                                </span>
+
+                                <h2>Bạn đã sẵn sàng nộp bài?</h2>
+
+                                <p id="submitStatusText">
+                                    Hãy kiểm tra lại các câu trả lời
+                                    trước khi hoàn thành bài kiểm tra.
+                                </p>
+
+                            </div>
+
+                            <button
+                                type="submit"
+                                class="btn quiz-main-submit"
+                            >
+                                <span>Nộp bài kiểm tra</span>
+                                <i class="fa-solid fa-paper-plane"></i>
+                            </button>
+
+                        </section>
+
+                    </form>
+
+                </main>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+
+<!-- MODAL XÁC NHẬN NỘP BÀI -->
+{% if not result %}
+
+<div
+    class="quiz-confirm-modal"
+    id="quizConfirmModal"
+    hidden
+>
+    <div class="quiz-confirm-backdrop"></div>
+
+    <div
+        class="quiz-confirm-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="quizConfirmTitle"
+    >
+
+        <div class="quiz-confirm-icon">
+            <i class="fa-solid fa-circle-question"></i>
+        </div>
+
+        <h2 id="quizConfirmTitle">
+            Xác nhận nộp bài
+        </h2>
+
+        <p id="quizConfirmMessage">
+            Bạn có chắc chắn muốn nộp bài kiểm tra?
+        </p>
+
+        <div class="quiz-confirm-actions">
+
+            <button
+                type="button"
+                class="btn quiz-confirm-cancel"
+                id="cancelSubmit"
+            >
+                Tiếp tục làm bài
+            </button>
+
+            <button
+                type="button"
+                class="btn quiz-confirm-submit"
+                id="confirmSubmit"
+            >
+                <i class="fa-solid fa-paper-plane"></i>
+                Nộp bài
+            </button>
+
+        </div>
+
+    </div>
+</div>
+
+{% endif %}
+
+{% endblock %}
+
+
+{% block scripts %}
+
+{{ super() }}
+
+{% if result %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const chartElement = document.getElementById("resultChart");
+
+    if (!chartElement) {
+        return;
+    }
+
+    const score = Number({{ result.score }});
+    const remaining = Math.max(10 - score, 0);
+
+    new Chart(chartElement, {
+        type: "doughnut",
+
+        data: {
+            labels: [
+                "Điểm đạt",
+                "Điểm còn lại"
+            ],
+
+            datasets: [{
+                data: [
+                    score,
+                    remaining
+                ],
+
+                backgroundColor: [
+                    "#4f46e5",
+                    "rgba(148, 163, 184, 0.2)"
+                ],
+
+                borderWidth: 0,
+                hoverOffset: 5
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "72%",
+
+            plugins: {
+                legend: {
+                    position: "bottom",
+
+                    labels: {
+                        usePointStyle: true,
+                        padding: 18,
+                        font: {
+                            size: 12,
+                            family: "system-ui"
+                        }
+                    }
+                },
+
+                tooltip: {
+                    callbacks: {
+                        label(context) {
+                            return `${context.label}: ${context.raw}/10`;
+                        }
+                    }
+                }
+            }
+        }
+    });
+});
+</script>
+
+{% else %}
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const quizForm = document.getElementById("quizForm");
+    const radioInputs = document.querySelectorAll(
+        'input[type="radio"][data-question-id]'
+    );
+
+    const navigationButtons = document.querySelectorAll(
+        "[data-question-nav]"
+    );
+
+    const scrollButtons = document.querySelectorAll(
+        "[data-scroll-target]"
+    );
+
+    const answeredCountElement =
+        document.getElementById("answeredCount");
+
+    const progressBar =
+        document.getElementById("quizProgressBar");
+
+    const submitStatusText =
+        document.getElementById("submitStatusText");
+
+    const sidebarSubmitButton =
+        document.getElementById("sidebarSubmitButton");
+
+    const modal =
+        document.getElementById("quizConfirmModal");
+
+    const confirmSubmitButton =
+        document.getElementById("confirmSubmit");
+
+    const cancelSubmitButton =
+        document.getElementById("cancelSubmit");
+
+    const totalQuestions = Number(
+        "{{ quiz.questions|length }}"
+    );
+
+    let allowSubmit = false;
+
+
+    radioInputs.forEach((input) => {
+        input.addEventListener("change", () => {
+            updateQuestionStatus(input.dataset.questionId);
+            updateOverallProgress();
+        });
+    });
+
+
+    navigationButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+            scrollToQuestion(button.dataset.target);
+        });
+    });
+
+
+    scrollButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+            scrollToQuestion(button.dataset.scrollTarget);
+        });
+    });
+
+
+    sidebarSubmitButton?.addEventListener("click", () => {
+        openSubmitConfirmation();
+    });
+
+
+    quizForm?.addEventListener("submit", (event) => {
+        if (allowSubmit) {
+            return;
+        }
+
+        event.preventDefault();
+        openSubmitConfirmation();
+    });
+
+
+    confirmSubmitButton?.addEventListener("click", () => {
+        allowSubmit = true;
+        closeModal();
+        quizForm.submit();
+    });
+
+
+    cancelSubmitButton?.addEventListener("click", () => {
+        closeModal();
+    });
+
+
+    modal?.addEventListener("click", (event) => {
+        if (
+            event.target.classList.contains(
+                "quiz-confirm-backdrop"
+            )
+        ) {
+            closeModal();
+        }
+    });
+
+
+    document.addEventListener("keydown", (event) => {
+        if (
+            event.key === "Escape" &&
+            modal &&
+            !modal.hidden
+        ) {
+            closeModal();
+        }
+    });
+
+
+    const observer = new IntersectionObserver(
+        (entries) => {
+            entries.forEach((entry) => {
+                if (!entry.isIntersecting) {
+                    return;
+                }
+
+                navigationButtons.forEach((button) => {
+                    button.classList.remove("current");
+
+                    if (
+                        button.dataset.target ===
+                        entry.target.id
+                    ) {
+                        button.classList.add("current");
+                    }
+                });
+            });
+        },
+        {
+            rootMargin: "-25% 0px -60% 0px",
+            threshold: 0
+        }
+    );
+
+
+    document.querySelectorAll(
+        "[data-question-card]"
+    ).forEach((card) => {
+        observer.observe(card);
+    });
+
+
+    function updateQuestionStatus(questionId) {
+        const status = document.querySelector(
+            `[data-question-status="${questionId}"]`
+        );
+
+        const navigationButton = document.querySelector(
+            `[data-question-nav="${questionId}"]`
+        );
+
+        if (status) {
+            status.classList.add("answered");
+            status.innerHTML = `
+                <i class="fa-solid fa-circle-check"></i>
+                Đã trả lời
+            `;
+        }
+
+        navigationButton?.classList.add("answered");
+    }
+
+
+    function updateOverallProgress() {
+        const answeredQuestions = new Set();
+
+        radioInputs.forEach((input) => {
+            if (input.checked) {
+                answeredQuestions.add(
+                    input.dataset.questionId
+                );
+            }
+        });
+
+        const answered = answeredQuestions.size;
+
+        const percentage = totalQuestions
+            ? Math.round(
+                (answered / totalQuestions) * 100
+            )
+            : 0;
+
+        if (answeredCountElement) {
+            answeredCountElement.textContent = answered;
+        }
+
+        if (progressBar) {
+            progressBar.style.width = `${percentage}%`;
+        }
+
+        if (submitStatusText) {
+            if (answered === totalQuestions) {
+                submitStatusText.textContent =
+                    "Bạn đã trả lời toàn bộ câu hỏi và có thể nộp bài.";
+            } else {
+                const remaining =
+                    totalQuestions - answered;
+
+                submitStatusText.textContent =
+                    `Bạn còn ${remaining} câu hỏi chưa trả lời.`;
+            }
+        }
+    }
+
+
+    function getAnsweredCount() {
+        const answeredQuestions = new Set();
+
+        radioInputs.forEach((input) => {
+            if (input.checked) {
+                answeredQuestions.add(
+                    input.dataset.questionId
+                );
+            }
+        });
+
+        return answeredQuestions.size;
+    }
+
+
+    function openSubmitConfirmation() {
+        if (!modal) {
+            allowSubmit = true;
+            quizForm.submit();
+            return;
+        }
+
+        const answered = getAnsweredCount();
+        const remaining = totalQuestions - answered;
+
+        const message =
+            document.getElementById(
+                "quizConfirmMessage"
+            );
+
+        if (message) {
+            if (remaining > 0) {
+                message.textContent =
+                    `Bạn còn ${remaining} câu chưa trả lời. Bạn vẫn muốn nộp bài?`;
+            } else {
+                message.textContent =
+                    "Bạn đã trả lời toàn bộ câu hỏi. Xác nhận nộp bài?";
+            }
+        }
+
+        modal.hidden = false;
+        document.body.classList.add(
+            "quiz-modal-open"
+        );
+    }
+
+
+    function closeModal() {
+        if (!modal) {
+            return;
+        }
+
+        modal.hidden = true;
+        document.body.classList.remove(
+            "quiz-modal-open"
+        );
+    }
+
+
+    function scrollToQuestion(targetId) {
+        const target =
+            document.getElementById(targetId);
+
+        if (!target) {
+            return;
+        }
+
+        target.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    }
+
+
+    updateOverallProgress();
+});
+</script>
+
+{% endif %}
+
+{% endblock %}

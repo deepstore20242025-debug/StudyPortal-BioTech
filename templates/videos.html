@@ -1,0 +1,399 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Thư viện Video | StudyPortal BioTech
+{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="page-hero video-library-hero">
+    <div class="container">
+        <div class="row align-items-center g-4">
+
+            <div class="col-lg-8">
+                <span class="page-eyebrow">
+                    VIDEO HỌC TẬP
+                </span>
+
+                <h1>Thư viện Video</h1>
+
+                <p>
+                    Khám phá video bài giảng, hướng dẫn thực hành
+                    và nội dung chuyên ngành Công nghệ Sinh học.
+                </p>
+
+                <div class="page-hero-meta">
+                    <span>
+                        <i class="fa-solid fa-circle-play"></i>
+                        {{ videos|length }} video
+                    </span>
+
+                    <span>
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                        Lưu tiến độ xem
+                    </span>
+
+                    <span>
+                        <i class="fa-solid fa-display"></i>
+                        Hỗ trợ nhiều nguồn
+                    </span>
+                </div>
+            </div>
+
+            <div class="col-lg-4 text-lg-end">
+                <div class="page-hero-icon video-hero-icon">
+                    <i class="fa-solid fa-circle-play"></i>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+
+<!-- NỘI DUNG -->
+<section class="container py-5">
+
+    <!-- Bộ lọc -->
+    <form
+        class="video-filter"
+        method="get"
+        action="{{ url_for('main.videos') }}"
+    >
+        <div class="video-search-field">
+            <i class="fa-solid fa-magnifying-glass"></i>
+
+            <input
+                type="search"
+                name="q"
+                class="form-control"
+                value="{{ request.args.get('q', '') }}"
+                placeholder="Tìm theo tên video..."
+                aria-label="Tìm kiếm video"
+            >
+        </div>
+
+        <button
+            type="submit"
+            class="btn btn-success"
+        >
+            <i class="fa-solid fa-magnifying-glass me-2"></i>
+            Tìm kiếm
+        </button>
+
+        {% if request.args.get('q') %}
+            <a
+                class="btn btn-outline-secondary"
+                href="{{ url_for('main.videos') }}"
+            >
+                <i class="fa-solid fa-rotate-left me-2"></i>
+                Xóa tìm kiếm
+            </a>
+        {% endif %}
+    </form>
+
+
+    <!-- Tiêu đề danh sách -->
+    <div class="video-library-heading">
+        <div>
+            <span class="library-label">
+                NỘI DUNG NỔI BẬT
+            </span>
+
+            <h2>Video bài giảng và thực hành</h2>
+
+            <p>
+                Theo dõi bài học và tiếp tục xem từ vị trí đã dừng.
+            </p>
+        </div>
+
+        <div class="library-count">
+            <strong>{{ videos|length }}</strong>
+            <span>kết quả</span>
+        </div>
+    </div>
+
+
+    <!-- Danh sách video -->
+    <div class="row g-4">
+
+        {% for video in videos %}
+            <div class="col-md-6 col-xl-4">
+
+                <article class="video-card modern-video-card">
+
+                    <!-- Trình phát -->
+                    <div class="video-player-wrapper">
+
+                        <div class="ratio ratio-16x9">
+
+                            {% if video.source_type == 'local' %}
+
+                                <video
+                                    controls
+                                    preload="metadata"
+                                    playsinline
+                                    data-video-id="{{ video.id }}"
+                                >
+                                    <source
+                                        src="{{ url_for(
+                                            'main.serve_video',
+                                            filename=video.source
+                                        ) }}"
+                                        type="video/mp4"
+                                    >
+
+                                    Trình duyệt của bạn không hỗ trợ video HTML5.
+                                </video>
+
+                            {% else %}
+
+                                <iframe
+                                    src="{{ video.source }}"
+                                    title="{{ video.title }}"
+                                    loading="lazy"
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                    allowfullscreen
+                                ></iframe>
+
+                            {% endif %}
+
+                        </div>
+
+                        <div class="video-source-badge">
+                            {% if video.source_type == 'local' %}
+                                <i class="fa-solid fa-hard-drive"></i>
+                                Nội bộ
+                            {% else %}
+                                <i class="fa-brands fa-youtube"></i>
+                                Trực tuyến
+                            {% endif %}
+                        </div>
+
+                        {% if video.duration %}
+                            <div class="video-duration-badge">
+                                <i class="fa-regular fa-clock"></i>
+
+                                {% if video.duration >= 3600 %}
+                                    {{ video.duration // 3600 }} giờ
+                                    {{ (video.duration % 3600) // 60 }} phút
+                                {% else %}
+                                    {{ video.duration // 60 }}:
+                                    {{ '%02d'|format(video.duration % 60) }}
+                                {% endif %}
+                            </div>
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- Thông tin video -->
+                    <div class="video-card-content">
+
+                        <div class="video-card-top">
+                            <span class="video-category">
+                                <i class="fa-solid fa-tag"></i>
+                                {{ video.category }}
+                            </span>
+
+                            <button
+                                type="button"
+                                class="video-option-button"
+                                aria-label="Tùy chọn video"
+                                title="Tùy chọn video"
+                            >
+                                <i class="fa-solid fa-ellipsis"></i>
+                            </button>
+                        </div>
+
+                        <h3 class="video-title">
+                            {{ video.title }}
+                        </h3>
+
+                        <div class="video-meta">
+                            <span>
+                                <i class="fa-solid fa-graduation-cap"></i>
+                                Video học tập
+                            </span>
+
+                            {% if video.duration %}
+                                <span>
+                                    <i class="fa-regular fa-clock"></i>
+                                    {{ video.duration // 60 }} phút
+                                    {{ video.duration % 60 }} giây
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        {% if video.source_type == 'local' %}
+                            <div
+                                class="video-progress-status"
+                                data-progress-status="{{ video.id }}"
+                            >
+                                <div class="video-progress-text">
+                                    <span>
+                                        <i class="fa-solid fa-clock-rotate-left"></i>
+                                        Tiến độ xem
+                                    </span>
+
+                                    <strong data-progress-percent="{{ video.id }}">
+                                        0%
+                                    </strong>
+                                </div>
+
+                                <div class="video-progress-track">
+                                    <div
+                                        class="video-progress-fill"
+                                        data-progress-bar="{{ video.id }}"
+                                    ></div>
+                                </div>
+                            </div>
+                        {% else %}
+                            <div class="external-video-note">
+                                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                Video được phát từ nguồn trực tuyến
+                            </div>
+                        {% endif %}
+
+                    </div>
+
+                </article>
+
+            </div>
+
+        {% else %}
+
+            <div class="col-12">
+                <div class="empty-state video-empty-state">
+
+                    <div class="empty-state-icon">
+                        <i class="fa-solid fa-video-slash"></i>
+                    </div>
+
+                    <h3>Chưa tìm thấy video</h3>
+
+                    {% if request.args.get('q') %}
+                        <p>
+                            Không có video nào phù hợp với từ khóa
+                            “{{ request.args.get('q') }}”.
+                        </p>
+
+                        <a
+                            href="{{ url_for('main.videos') }}"
+                            class="btn btn-success"
+                        >
+                            <i class="fa-solid fa-rotate-left me-2"></i>
+                            Xem toàn bộ video
+                        </a>
+                    {% else %}
+                        <p>
+                            Thư viện hiện chưa có video bài giảng
+                            hoặc video hướng dẫn thực hành.
+                        </p>
+                    {% endif %}
+
+                </div>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+{{ super() }}
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const videos = document.querySelectorAll(
+        "video[data-video-id]"
+    );
+
+    videos.forEach((video) => {
+        const videoId = video.dataset.videoId;
+        const storageKey = `video-${videoId}`;
+
+        const progressBar = document.querySelector(
+            `[data-progress-bar="${videoId}"]`
+        );
+
+        const progressPercent = document.querySelector(
+            `[data-progress-percent="${videoId}"]`
+        );
+
+        const savedTime = Number.parseFloat(
+            localStorage.getItem(storageKey)
+        ) || 0;
+
+        video.addEventListener("loadedmetadata", () => {
+            if (
+                savedTime > 0 &&
+                savedTime < video.duration - 3
+            ) {
+                video.currentTime = savedTime;
+            }
+
+            updateVideoProgress(video);
+        });
+
+        video.addEventListener("timeupdate", () => {
+            if (!Number.isFinite(video.currentTime)) {
+                return;
+            }
+
+            localStorage.setItem(
+                storageKey,
+                video.currentTime.toString()
+            );
+
+            updateVideoProgress(video);
+        });
+
+        video.addEventListener("ended", () => {
+            localStorage.removeItem(storageKey);
+            updateVideoProgress(video, true);
+        });
+
+        function updateVideoProgress(
+            currentVideo,
+            completed = false
+        ) {
+            if (
+                !currentVideo.duration ||
+                !Number.isFinite(currentVideo.duration)
+            ) {
+                return;
+            }
+
+            const percentage = completed
+                ? 100
+                : Math.min(
+                    Math.round(
+                        (
+                            currentVideo.currentTime /
+                            currentVideo.duration
+                        ) * 100
+                    ),
+                    100
+                );
+
+            if (progressBar) {
+                progressBar.style.width = `${percentage}%`;
+            }
+
+            if (progressPercent) {
+                progressPercent.textContent =
+                    completed ? "Đã xem" : `${percentage}%`;
+            }
+        }
+    });
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,261 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Cẩm nang điện tử | StudyPortal BioTech
+{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="page-hero handbook-hero">
+    <div class="container">
+        <div class="row align-items-center g-4">
+
+            <div class="col-lg-8">
+                <span class="page-eyebrow">
+                    THƯ VIỆN EBOOK
+                </span>
+
+                <h1>Cẩm nang điện tử</h1>
+
+                <p>
+                    Đọc trực tiếp tài liệu PDF, tìm kiếm theo tên,
+                    lọc theo danh mục và truy cập nhanh các nội dung
+                    học tập dành cho sinh viên Công nghệ Sinh học.
+                </p>
+
+                <div class="page-hero-meta">
+                    <span>
+                        <i class="fa-solid fa-file-pdf"></i>
+                        {{ documents|length }} tài liệu
+                    </span>
+
+                    <span>
+                        <i class="fa-solid fa-layer-group"></i>
+                        {{ categories|length }} danh mục
+                    </span>
+
+                    <span>
+                        <i class="fa-solid fa-arrows-rotate"></i>
+                        Đồng bộ tự động
+                    </span>
+                </div>
+            </div>
+
+            <div class="col-lg-4 text-lg-end">
+                <div class="page-hero-icon">
+                    <i class="fa-solid fa-book-open-reader"></i>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+
+<!-- NỘI DUNG -->
+<section class="container py-5">
+
+    <!-- Thanh tìm kiếm và lọc -->
+    <form
+        class="library-filter"
+        method="get"
+        action="{{ url_for('main.handbook') }}"
+    >
+        <div class="filter-search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+
+            <input
+                type="search"
+                class="form-control"
+                name="q"
+                value="{{ request.args.get('q', '') }}"
+                placeholder="Tìm theo tên tài liệu..."
+                aria-label="Tìm tài liệu"
+            >
+        </div>
+
+        <div class="filter-category">
+            <i class="fa-solid fa-filter"></i>
+
+            <select
+                class="form-select"
+                name="category"
+                aria-label="Lọc danh mục"
+            >
+                <option value="">
+                    Tất cả danh mục
+                </option>
+
+                {% for category in categories %}
+                    <option
+                        value="{{ category }}"
+                        {% if request.args.get('category') == category %}
+                            selected
+                        {% endif %}
+                    >
+                        {{ category }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button
+            type="submit"
+            class="btn btn-success filter-submit"
+        >
+            <i class="fa-solid fa-magnifying-glass me-2"></i>
+            Tìm kiếm
+        </button>
+
+        {% if request.args.get('q') or request.args.get('category') %}
+            <a
+                class="btn btn-outline-secondary filter-reset"
+                href="{{ url_for('main.handbook') }}"
+            >
+                <i class="fa-solid fa-rotate-left me-2"></i>
+                Xóa lọc
+            </a>
+        {% endif %}
+    </form>
+
+
+    <!-- Tiêu đề danh sách -->
+    <div class="library-heading">
+        <div>
+            <span class="library-label">
+                TÀI LIỆU HIỆN CÓ
+            </span>
+
+            <h2>
+                Khám phá thư viện cẩm nang
+            </h2>
+        </div>
+
+        <div class="library-count">
+            <strong>{{ documents|length }}</strong>
+            <span>kết quả</span>
+        </div>
+    </div>
+
+
+    <!-- Danh sách Ebook -->
+    <div class="row g-4">
+
+        {% for document in documents %}
+            <div class="col-md-6 col-xl-4">
+
+                <article class="resource-card ebook-card">
+
+                    <div class="resource-cover ebook-cover">
+                        <div class="ebook-cover-pattern"></div>
+
+                        <div class="ebook-cover-icon">
+                            <i class="fa-solid fa-file-pdf"></i>
+                        </div>
+
+                        <span class="ebook-format">
+                            PDF
+                        </span>
+                    </div>
+
+                    <div class="ebook-content">
+
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <span class="ebook-category">
+                                <i class="fa-solid fa-tag me-1"></i>
+                                {{ document.category }}
+                            </span>
+
+                            <span class="ebook-status">
+                                <i class="fa-solid fa-circle-check"></i>
+                                Sẵn sàng
+                            </span>
+                        </div>
+
+                        <h3 class="ebook-title">
+                            {{ document.title }}
+                        </h3>
+
+                        <div class="ebook-meta">
+
+                            <span>
+                                <i class="fa-solid fa-hard-drive"></i>
+                                {{ (document.size_bytes / 1024 / 1024)|round(2) }} MB
+                            </span>
+
+                            <span>
+                                <i class="fa-regular fa-calendar"></i>
+                                {{ document.updated_at.strftime('%d/%m/%Y') }}
+                            </span>
+
+                        </div>
+
+                        <div class="ebook-actions">
+
+                            <a
+                                class="btn btn-success flex-grow-1"
+                                href="{{ url_for('main.reader', document_id=document.id) }}"
+                            >
+                                <i class="fa-solid fa-book-open me-2"></i>
+                                Đọc trực tiếp
+                            </a>
+
+                            <button
+                                type="button"
+                                class="btn btn-outline-success ebook-menu-button"
+                                aria-label="Tùy chọn tài liệu"
+                                title="Tùy chọn tài liệu"
+                            >
+                                <i class="fa-solid fa-ellipsis-vertical"></i>
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+        {% else %}
+
+            <div class="col-12">
+                <div class="empty-state handbook-empty">
+
+                    <div class="empty-state-icon">
+                        <i class="fa-solid fa-folder-open"></i>
+                    </div>
+
+                    <h3>Chưa tìm thấy tài liệu</h3>
+
+                    {% if request.args.get('q') or request.args.get('category') %}
+                        <p>
+                            Không có tài liệu nào phù hợp với từ khóa
+                            hoặc danh mục bạn đã chọn.
+                        </p>
+
+                        <a
+                            class="btn btn-success"
+                            href="{{ url_for('main.handbook') }}"
+                        >
+                            <i class="fa-solid fa-rotate-left me-2"></i>
+                            Xem toàn bộ tài liệu
+                        </a>
+                    {% else %}
+                        <p>
+                            Hãy chép file PDF vào thư mục
+                            <code>documents</code> rồi khởi động lại ứng dụng.
+                        </p>
+                    {% endif %}
+
+                </div>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,392 @@
+{% extends 'base.html' %}
+
+{% block title %}
+StudyPortal AI | Trợ lý học tập
+{% endblock %}
+
+{% block head %}
+<link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/styles/github-dark.min.css"
+>
+{% endblock %}
+
+{% block content %}
+
+<section class="chat-page">
+
+    <div class="chat-layout">
+
+        <!-- SIDEBAR -->
+        <aside class="chat-sidebar">
+
+            <div class="chat-brand">
+                <div class="chat-brand-icon">
+                    <i class="fa-solid fa-robot"></i>
+                </div>
+
+                <div>
+                    <span>TRỢ LÝ HỌC TẬP</span>
+                    <h5>StudyPortal AI</h5>
+                </div>
+            </div>
+
+            <button
+                class="btn btn-light w-100 new-chat-button"
+                type="button"
+                onclick="location.reload()"
+            >
+                <i class="fa-solid fa-plus me-2"></i>
+                Cuộc trò chuyện mới
+            </button>
+
+            <div class="chat-sidebar-section">
+                <span class="chat-sidebar-label">
+                    GỢI Ý CÂU HỎI
+                </span>
+
+                <button
+                    type="button"
+                    class="chat-suggestion"
+                    data-prompt="Giải thích ngắn gọn quá trình phiên mã và dịch mã."
+                >
+                    <i class="fa-solid fa-dna"></i>
+                    Phiên mã và dịch mã
+                </button>
+
+                <button
+                    type="button"
+                    class="chat-suggestion"
+                    data-prompt="So sánh tế bào nhân sơ và tế bào nhân thực."
+                >
+                    <i class="fa-solid fa-microscope"></i>
+                    So sánh các loại tế bào
+                </button>
+
+                <button
+                    type="button"
+                    class="chat-suggestion"
+                    data-prompt="Hướng dẫn tôi viết báo cáo thực hành Công nghệ Sinh học."
+                >
+                    <i class="fa-solid fa-file-lines"></i>
+                    Viết báo cáo thực hành
+                </button>
+
+                <button
+                    type="button"
+                    class="chat-suggestion"
+                    data-prompt="Giải thích kết quả thí nghiệm theo cách dễ hiểu."
+                >
+                    <i class="fa-solid fa-flask-vial"></i>
+                    Giải thích thí nghiệm
+                </button>
+            </div>
+
+            <div class="chat-sidebar-info">
+                <i class="fa-solid fa-circle-info"></i>
+
+                <p>
+                    Hệ thống có thể sử dụng OpenAI hoặc Gemini thông qua
+                    <code>config.py</code> hoặc biến môi trường.
+                </p>
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN CHAT -->
+        <section class="chat-main">
+
+            <!-- HEADER -->
+            <header class="chat-header">
+
+                <div class="chat-header-profile">
+                    <div class="chat-status-avatar">
+                        <i class="fa-solid fa-robot"></i>
+                        <span></span>
+                    </div>
+
+                    <div>
+                        <h1>StudyPortal AI</h1>
+                        <p>Trợ lý học tập Công nghệ Sinh học</p>
+                    </div>
+                </div>
+
+                <div class="chat-header-actions">
+                    <button
+                        type="button"
+                        class="chat-header-button"
+                        id="clearChat"
+                        title="Xóa nội dung trò chuyện"
+                        aria-label="Xóa nội dung trò chuyện"
+                    >
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+
+                    <button
+                        type="button"
+                        class="chat-header-button"
+                        id="scrollToBottom"
+                        title="Đi đến tin nhắn mới nhất"
+                        aria-label="Đi đến tin nhắn mới nhất"
+                    >
+                        <i class="fa-solid fa-arrow-down"></i>
+                    </button>
+                </div>
+
+            </header>
+
+
+            <!-- MESSAGES -->
+            <div id="messages" class="messages">
+
+                <div class="chat-welcome">
+
+                    <div class="chat-welcome-icon">
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+
+                    <span class="chat-welcome-label">
+                        STUDYPORTAL AI
+                    </span>
+
+                    <h2>
+                        Xin chào, tôi có thể hỗ trợ gì cho bạn?
+                    </h2>
+
+                    <p>
+                        Hãy đặt câu hỏi về Công nghệ Sinh học, gửi tài liệu
+                        cần phân tích hoặc yêu cầu giải thích mã nguồn.
+                    </p>
+
+                    <div class="chat-capabilities">
+
+                        <div>
+                            <i class="fa-solid fa-dna"></i>
+                            <span>Giải thích kiến thức</span>
+                        </div>
+
+                        <div>
+                            <i class="fa-solid fa-file-arrow-up"></i>
+                            <span>Phân tích tài liệu</span>
+                        </div>
+
+                        <div>
+                            <i class="fa-solid fa-code"></i>
+                            <span>Hỗ trợ mã nguồn</span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="message ai">
+                    <div class="avatar">
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+
+                    <div class="message-content">
+                        <div class="message-label">
+                            StudyPortal AI
+                        </div>
+
+                        <div class="bubble">
+                            Xin chào! Tôi có thể hỗ trợ bạn học
+                            Công nghệ Sinh học, phân tích tài liệu
+                            và giải thích mã nguồn.
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <!-- TYPING INDICATOR -->
+            <div
+                id="typingIndicator"
+                class="typing-indicator"
+                hidden
+            >
+                <div class="avatar">
+                    <i class="fa-solid fa-robot"></i>
+                </div>
+
+                <div class="typing-bubble">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+
+
+            <!-- COMPOSER -->
+            <form
+                id="chatForm"
+                class="composer"
+                enctype="multipart/form-data"
+            >
+
+                <div
+                    id="fileNames"
+                    class="selected-files"
+                ></div>
+
+                <div class="composer-box">
+
+                    <label
+                        class="composer-tool-button"
+                        for="files"
+                        title="Đính kèm tệp"
+                        aria-label="Đính kèm tệp"
+                    >
+                        <i class="fa-solid fa-paperclip"></i>
+
+                        <input
+                            id="files"
+                            name="files"
+                            type="file"
+                            multiple
+                            hidden
+                        >
+                    </label>
+
+                    <textarea
+                        id="message"
+                        name="message"
+                        class="form-control"
+                        rows="1"
+                        maxlength="10000"
+                        placeholder="Nhập câu hỏi hoặc yêu cầu của bạn..."
+                        aria-label="Nội dung tin nhắn"
+                    ></textarea>
+
+                    <button
+                        id="sendButton"
+                        class="composer-send-button"
+                        type="submit"
+                        title="Gửi tin nhắn"
+                        aria-label="Gửi tin nhắn"
+                    >
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+
+                </div>
+
+                <div class="composer-footer">
+
+                    <span>
+                        <i class="fa-solid fa-shield-halved"></i>
+                        Không chia sẻ thông tin cá nhân nhạy cảm
+                    </span>
+
+                    <span>
+                        AI có thể mắc lỗi. Hãy kiểm tra thông tin quan trọng.
+                    </span>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+{{ super() }}
+
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/highlight.min.js"></script>
+
+<script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const messageInput = document.getElementById("message");
+    const messages = document.getElementById("messages");
+    const clearButton = document.getElementById("clearChat");
+    const scrollButton = document.getElementById("scrollToBottom");
+    const suggestions = document.querySelectorAll(
+        ".chat-suggestion"
+    );
+
+    suggestions.forEach((button) => {
+        button.addEventListener("click", () => {
+            if (!messageInput) {
+                return;
+            }
+
+            messageInput.value = button.dataset.prompt || "";
+            messageInput.focus();
+            resizeTextarea(messageInput);
+        });
+    });
+
+    if (messageInput) {
+        messageInput.addEventListener("input", () => {
+            resizeTextarea(messageInput);
+        });
+
+        messageInput.addEventListener("keydown", (event) => {
+            if (
+                event.key === "Enter" &&
+                !event.shiftKey
+            ) {
+                event.preventDefault();
+
+                const form = document.getElementById("chatForm");
+
+                if (
+                    form &&
+                    messageInput.value.trim()
+                ) {
+                    form.requestSubmit();
+                }
+            }
+        });
+    }
+
+    if (clearButton && messages) {
+        clearButton.addEventListener("click", () => {
+            const userMessages = messages.querySelectorAll(
+                ".message"
+            );
+
+            userMessages.forEach((message, index) => {
+                if (index > 0) {
+                    message.remove();
+                }
+            });
+
+            messages.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+        });
+    }
+
+    if (scrollButton && messages) {
+        scrollButton.addEventListener("click", () => {
+            messages.scrollTo({
+                top: messages.scrollHeight,
+                behavior: "smooth"
+            });
+        });
+    }
+
+    function resizeTextarea(textarea) {
+        textarea.style.height = "auto";
+
+        textarea.style.height =
+            `${Math.min(textarea.scrollHeight, 170)}px`;
+    }
+});
+</script>
+
+{% endblock %}

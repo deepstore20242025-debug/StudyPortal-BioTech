@@ -1,0 +1,733 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Đăng ký | StudyPortal BioTech
+{% endblock %}
+
+{% block content %}
+
+<section class="register-page">
+
+    <div class="register-background register-background-one"></div>
+    <div class="register-background register-background-two"></div>
+
+    <div class="container">
+
+        <div class="register-layout">
+
+            <!-- KHU VỰC GIỚI THIỆU -->
+            <div class="register-introduction">
+
+                <a
+                    href="{{ url_for('main.home') }}"
+                    class="register-brand"
+                    aria-label="Trở về trang chủ"
+                >
+                    <span class="register-brand-icon">
+                        <i class="fa-solid fa-dna"></i>
+                    </span>
+
+                    <span>
+                        <strong>StudyPortal</strong>
+                        <small>BioTech Learning Platform</small>
+                    </span>
+                </a>
+
+                <div class="register-introduction-content">
+
+                    <span class="register-eyebrow">
+                        <i class="fa-solid fa-seedling"></i>
+                        BẮT ĐẦU HÀNH TRÌNH HỌC TẬP
+                    </span>
+
+                    <h1>
+                        Khám phá thế giới Công nghệ Sinh học
+                    </h1>
+
+                    <p>
+                        Tạo tài khoản sinh viên để truy cập tài liệu,
+                        video học tập, bài kiểm tra và các công cụ tra cứu
+                        chuyên ngành trên StudyPortal BioTech.
+                    </p>
+
+                    <div class="register-benefits">
+
+                        <div class="register-benefit-item">
+                            <span>
+                                <i class="fa-solid fa-book-open-reader"></i>
+                            </span>
+
+                            <div>
+                                <strong>Học liệu chuyên ngành</strong>
+                                <small>
+                                    Sổ tay, tài liệu PDF, video và nội dung thực hành.
+                                </small>
+                            </div>
+                        </div>
+
+                        <div class="register-benefit-item">
+                            <span>
+                                <i class="fa-solid fa-list-check"></i>
+                            </span>
+
+                            <div>
+                                <strong>Ôn tập và kiểm tra</strong>
+                                <small>
+                                    Thực hiện bài quiz và theo dõi kết quả học tập.
+                                </small>
+                            </div>
+                        </div>
+
+                        <div class="register-benefit-item">
+                            <span>
+                                <i class="fa-solid fa-microscope"></i>
+                            </span>
+
+                            <div>
+                                <strong>Hỗ trợ thực hành</strong>
+                                <small>
+                                    Tra cứu thiết bị, hóa chất và kiến thức phòng thí nghiệm.
+                                </small>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="register-introduction-footer">
+                    <span>
+                        <i class="fa-solid fa-shield-halved"></i>
+                        Bảo vệ thông tin người dùng
+                    </span>
+
+                    <span>
+                        <i class="fa-solid fa-graduation-cap"></i>
+                        Dành cho sinh viên
+                    </span>
+                </div>
+
+            </div>
+
+
+            <!-- FORM ĐĂNG KÝ -->
+            <div class="register-form-panel">
+
+                <div class="register-card">
+
+                    <div class="register-mobile-brand">
+                        <i class="fa-solid fa-dna"></i>
+                        StudyPortal BioTech
+                    </div>
+
+                    <div class="register-card-header">
+
+                        <span class="register-card-label">
+                            TÀI KHOẢN SINH VIÊN
+                        </span>
+
+                        <h2>Tạo tài khoản</h2>
+
+                        <p>
+                            Điền thông tin bên dưới để bắt đầu học tập.
+                        </p>
+
+                    </div>
+
+
+                    <!-- THÔNG BÁO FLASK -->
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+
+                        {% if messages %}
+
+                            <div class="register-alert-list">
+
+                                {% for category, message in messages %}
+
+                                    <div
+                                        class="register-alert
+                                        {% if category in ['danger', 'error'] %}
+                                            register-alert-danger
+                                        {% elif category == 'success' %}
+                                            register-alert-success
+                                        {% elif category == 'warning' %}
+                                            register-alert-warning
+                                        {% else %}
+                                            register-alert-info
+                                        {% endif %}"
+                                        role="alert"
+                                    >
+                                        <i class="
+                                            {% if category in ['danger', 'error'] %}
+                                                fa-solid fa-circle-exclamation
+                                            {% elif category == 'success' %}
+                                                fa-solid fa-circle-check
+                                            {% elif category == 'warning' %}
+                                                fa-solid fa-triangle-exclamation
+                                            {% else %}
+                                                fa-solid fa-circle-info
+                                            {% endif %}
+                                        "></i>
+
+                                        <span>{{ message }}</span>
+                                    </div>
+
+                                {% endfor %}
+
+                            </div>
+
+                        {% endif %}
+
+                    {% endwith %}
+
+
+                    <form
+                        method="post"
+                        class="register-form"
+                        id="registerForm"
+                        novalidate
+                    >
+
+                        <input
+                            type="hidden"
+                            name="csrf_token"
+                            value="{{ csrf_token() }}"
+                        >
+
+
+                        <!-- HỌ VÀ TÊN -->
+                        <div class="register-form-group">
+
+                            <label for="registerName">
+                                Họ và tên
+                            </label>
+
+                            <div class="register-input-wrapper">
+
+                                <i class="fa-regular fa-user"></i>
+
+                                <input
+                                    id="registerName"
+                                    class="form-control"
+                                    type="text"
+                                    name="name"
+                                    placeholder="Nguyễn Văn A"
+                                    autocomplete="name"
+                                    minlength="2"
+                                    maxlength="100"
+                                    required
+                                >
+
+                                <span class="register-field-valid-icon">
+                                    <i class="fa-solid fa-check"></i>
+                                </span>
+
+                            </div>
+
+                            <div class="register-invalid-feedback">
+                                Vui lòng nhập họ và tên.
+                            </div>
+
+                        </div>
+
+
+                        <!-- EMAIL -->
+                        <div class="register-form-group">
+
+                            <label for="registerEmail">
+                                Địa chỉ email
+                            </label>
+
+                            <div class="register-input-wrapper">
+
+                                <i class="fa-regular fa-envelope"></i>
+
+                                <input
+                                    id="registerEmail"
+                                    class="form-control"
+                                    type="email"
+                                    name="email"
+                                    placeholder="example@email.com"
+                                    autocomplete="email"
+                                    inputmode="email"
+                                    maxlength="150"
+                                    required
+                                >
+
+                                <span class="register-field-valid-icon">
+                                    <i class="fa-solid fa-check"></i>
+                                </span>
+
+                            </div>
+
+                            <div class="register-invalid-feedback">
+                                Vui lòng nhập địa chỉ email hợp lệ.
+                            </div>
+
+                        </div>
+
+
+                        <!-- MẬT KHẨU -->
+                        <div class="register-form-group">
+
+                            <label for="registerPassword">
+                                Mật khẩu
+                            </label>
+
+                            <div class="register-input-wrapper">
+
+                                <i class="fa-solid fa-lock"></i>
+
+                                <input
+                                    id="registerPassword"
+                                    class="form-control"
+                                    type="password"
+                                    name="password"
+                                    placeholder="Tối thiểu 8 ký tự"
+                                    autocomplete="new-password"
+                                    minlength="8"
+                                    required
+                                >
+
+                                <button
+                                    type="button"
+                                    class="register-password-toggle"
+                                    data-password-target="registerPassword"
+                                    aria-label="Hiện mật khẩu"
+                                    aria-pressed="false"
+                                >
+                                    <i class="fa-regular fa-eye"></i>
+                                </button>
+
+                            </div>
+
+                            <div class="register-password-strength">
+
+                                <div class="register-strength-track">
+                                    <span id="passwordStrengthBar"></span>
+                                </div>
+
+                                <div class="register-strength-info">
+                                    <span>Độ mạnh mật khẩu</span>
+                                    <strong id="passwordStrengthText">
+                                        Chưa nhập
+                                    </strong>
+                                </div>
+
+                            </div>
+
+                            <div class="register-password-rules">
+
+                                <span data-rule="length">
+                                    <i class="fa-solid fa-circle"></i>
+                                    Ít nhất 8 ký tự
+                                </span>
+
+                                <span data-rule="uppercase">
+                                    <i class="fa-solid fa-circle"></i>
+                                    Có chữ in hoa
+                                </span>
+
+                                <span data-rule="number">
+                                    <i class="fa-solid fa-circle"></i>
+                                    Có chữ số
+                                </span>
+
+                            </div>
+
+                            <div class="register-invalid-feedback">
+                                Mật khẩu phải có ít nhất 8 ký tự.
+                            </div>
+
+                        </div>
+
+
+                        <!-- XÁC NHẬN MẬT KHẨU -->
+                        <div class="register-form-group">
+
+                            <label for="confirmPassword">
+                                Xác nhận mật khẩu
+                            </label>
+
+                            <div class="register-input-wrapper">
+
+                                <i class="fa-solid fa-key"></i>
+
+                                <input
+                                    id="confirmPassword"
+                                    class="form-control"
+                                    type="password"
+                                    placeholder="Nhập lại mật khẩu"
+                                    autocomplete="new-password"
+                                    minlength="8"
+                                    required
+                                >
+
+                                <button
+                                    type="button"
+                                    class="register-password-toggle"
+                                    data-password-target="confirmPassword"
+                                    aria-label="Hiện mật khẩu"
+                                    aria-pressed="false"
+                                >
+                                    <i class="fa-regular fa-eye"></i>
+                                </button>
+
+                            </div>
+
+                            <div class="register-invalid-feedback">
+                                Mật khẩu xác nhận chưa khớp.
+                            </div>
+
+                        </div>
+
+
+                        <!-- ĐIỀU KHOẢN -->
+                        <label class="register-agreement">
+
+                            <input
+                                id="registerAgreement"
+                                type="checkbox"
+                                required
+                            >
+
+                            <span class="register-custom-checkbox">
+                                <i class="fa-solid fa-check"></i>
+                            </span>
+
+                            <span>
+                                Tôi đồng ý tuân thủ quy định sử dụng
+                                StudyPortal BioTech.
+                            </span>
+
+                        </label>
+
+
+                        <!-- NÚT ĐĂNG KÝ -->
+                        <button
+                            class="btn register-submit-button"
+                            type="submit"
+                            id="registerSubmitButton"
+                        >
+
+                            <span class="register-submit-default">
+                                <span>Tạo tài khoản</span>
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </span>
+
+                            <span class="register-submit-loading">
+                                <i class="fa-solid fa-spinner fa-spin"></i>
+                                Đang tạo tài khoản...
+                            </span>
+
+                        </button>
+
+                    </form>
+
+
+                    <div class="register-divider">
+                        <span>Đã có tài khoản?</span>
+                    </div>
+
+                    <a
+                        href="{{ url_for('auth.login') }}"
+                        class="register-login-button"
+                    >
+                        <i class="fa-solid fa-right-to-bracket"></i>
+                        Đăng nhập ngay
+                    </a>
+
+
+                    <div class="register-security-note">
+                        <i class="fa-solid fa-lock"></i>
+
+                        <p>
+                            Mật khẩu của bạn sẽ được bảo vệ và không hiển thị
+                            công khai trên hệ thống.
+                        </p>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+{{ super() }}
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+    const form = document.getElementById("registerForm");
+    const nameInput = document.getElementById("registerName");
+    const emailInput = document.getElementById("registerEmail");
+    const passwordInput = document.getElementById("registerPassword");
+    const confirmPasswordInput = document.getElementById("confirmPassword");
+    const agreementInput = document.getElementById("registerAgreement");
+    const submitButton = document.getElementById("registerSubmitButton");
+
+    const strengthBar = document.getElementById("passwordStrengthBar");
+    const strengthText = document.getElementById("passwordStrengthText");
+
+
+    function getGroup(input) {
+        return input.closest(".register-form-group");
+    }
+
+
+    function setFieldState(input, isValid, showInvalid = true) {
+        const group = getGroup(input);
+
+        group.classList.toggle(
+            "field-valid",
+            isValid
+        );
+
+        group.classList.toggle(
+            "field-invalid",
+            showInvalid && !isValid
+        );
+
+        return isValid;
+    }
+
+
+    function validateName() {
+        const isValid =
+            nameInput.value.trim().length >= 2;
+
+        return setFieldState(
+            nameInput,
+            isValid,
+            nameInput.value.length > 0
+        );
+    }
+
+
+    function validateEmail() {
+        const emailPattern =
+            /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        const isValid =
+            emailPattern.test(
+                emailInput.value.trim()
+            );
+
+        return setFieldState(
+            emailInput,
+            isValid,
+            emailInput.value.length > 0
+        );
+    }
+
+
+    function updatePasswordStrength() {
+        const password = passwordInput.value;
+
+        const rules = {
+            length: password.length >= 8,
+            uppercase: /[A-Z]/.test(password),
+            number: /\d/.test(password),
+            lowercase: /[a-z]/.test(password),
+            special: /[^A-Za-z0-9]/.test(password)
+        };
+
+        document
+            .querySelector('[data-rule="length"]')
+            .classList.toggle(
+                "rule-valid",
+                rules.length
+            );
+
+        document
+            .querySelector('[data-rule="uppercase"]')
+            .classList.toggle(
+                "rule-valid",
+                rules.uppercase
+            );
+
+        document
+            .querySelector('[data-rule="number"]')
+            .classList.toggle(
+                "rule-valid",
+                rules.number
+            );
+
+        let score = 0;
+
+        Object.values(rules).forEach((rule) => {
+            if (rule) score += 1;
+        });
+
+        let width = "0%";
+        let label = "Chưa nhập";
+        let levelClass = "";
+
+        if (password.length > 0) {
+            width = "25%";
+            label = "Yếu";
+            levelClass = "strength-weak";
+        }
+
+        if (score >= 3) {
+            width = "55%";
+            label = "Trung bình";
+            levelClass = "strength-medium";
+        }
+
+        if (score >= 4) {
+            width = "78%";
+            label = "Khá";
+            levelClass = "strength-good";
+        }
+
+        if (score === 5) {
+            width = "100%";
+            label = "Mạnh";
+            levelClass = "strength-strong";
+        }
+
+        strengthBar.style.width = width;
+        strengthText.textContent = label;
+
+        strengthBar.className = levelClass;
+        strengthText.className = levelClass;
+
+        const isValid = password.length >= 8;
+
+        setFieldState(
+            passwordInput,
+            isValid,
+            password.length > 0
+        );
+
+        validateConfirmPassword();
+
+        return isValid;
+    }
+
+
+    function validateConfirmPassword() {
+        const hasValue =
+            confirmPasswordInput.value.length > 0;
+
+        const isValid =
+            hasValue &&
+            confirmPasswordInput.value === passwordInput.value;
+
+        return setFieldState(
+            confirmPasswordInput,
+            isValid,
+            hasValue
+        );
+    }
+
+
+    document
+        .querySelectorAll(".register-password-toggle")
+        .forEach((button) => {
+
+            button.addEventListener("click", () => {
+
+                const input =
+                    document.getElementById(
+                        button.dataset.passwordTarget
+                    );
+
+                const showingPassword =
+                    input.type === "text";
+
+                input.type =
+                    showingPassword
+                        ? "password"
+                        : "text";
+
+                button.setAttribute(
+                    "aria-pressed",
+                    String(!showingPassword)
+                );
+
+                button.setAttribute(
+                    "aria-label",
+                    showingPassword
+                        ? "Hiện mật khẩu"
+                        : "Ẩn mật khẩu"
+                );
+
+                button.querySelector("i").className =
+                    showingPassword
+                        ? "fa-regular fa-eye"
+                        : "fa-regular fa-eye-slash";
+
+                input.focus();
+
+            });
+
+        });
+
+
+    nameInput.addEventListener("input", validateName);
+    emailInput.addEventListener("input", validateEmail);
+    passwordInput.addEventListener("input", updatePasswordStrength);
+    confirmPasswordInput.addEventListener(
+        "input",
+        validateConfirmPassword
+    );
+
+
+    form.addEventListener("submit", (event) => {
+
+        const nameValid = validateName();
+        const emailValid = validateEmail();
+        const passwordValid = updatePasswordStrength();
+        const confirmValid = validateConfirmPassword();
+        const agreementValid = agreementInput.checked;
+
+        document
+            .querySelector(".register-agreement")
+            .classList.toggle(
+                "agreement-invalid",
+                !agreementValid
+            );
+
+        if (
+            !nameValid ||
+            !emailValid ||
+            !passwordValid ||
+            !confirmValid ||
+            !agreementValid
+        ) {
+            event.preventDefault();
+
+            const firstInvalidField =
+                form.querySelector(
+                    ".field-invalid input"
+                );
+
+            if (firstInvalidField) {
+                firstInvalidField.focus();
+            } else if (!agreementValid) {
+                agreementInput.focus();
+            }
+
+            return;
+        }
+
+        submitButton.disabled = true;
+        submitButton.classList.add("is-loading");
+
+    });
+
+});
+</script>
+
+{% endblock %}

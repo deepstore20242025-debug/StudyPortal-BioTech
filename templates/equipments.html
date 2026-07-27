@@ -1,0 +1,220 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Thiết bị phòng thí nghiệm | StudyPortal BioTech
+{% endblock %}
+
+{% block content %}
+
+<section class="equipment-hero">
+
+    <div class="container">
+
+        <div class="row align-items-center">
+
+            <div class="col-lg-8">
+
+                <span class="page-eyebrow">
+                    THƯ VIỆN THIẾT BỊ
+                </span>
+
+                <h1>Thiết bị phòng thí nghiệm</h1>
+
+                <p>
+                    Tra cứu nguyên lý hoạt động, công dụng,
+                    hướng dẫn sử dụng và các lưu ý an toàn của
+                    thiết bị trong phòng thí nghiệm Công nghệ Sinh học.
+                </p>
+
+                <form class="equipment-search">
+
+                    <i class="fa-solid fa-magnifying-glass"></i>
+
+                    <input
+                        name="q"
+                        value="{{query}}"
+                        placeholder="Tìm tên thiết bị..."
+                    >
+
+                    <button class="btn btn-success">
+                        Tìm kiếm
+                    </button>
+
+                </form>
+
+            </div>
+
+            <div class="col-lg-4 d-none d-lg-block">
+
+                <div class="equipment-hero-icon">
+
+                    <i class="fa-solid fa-microscope"></i>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+
+<section class="equipment-library">
+
+<div class="container py-5">
+
+<div class="equipment-stats">
+
+<div class="equipment-stat">
+<strong>{{equipments|length}}</strong>
+<span>Thiết bị</span>
+</div>
+
+<div class="equipment-stat">
+<strong>100%</strong>
+<span>Có hướng dẫn</span>
+</div>
+
+<div class="equipment-stat">
+<strong>AT</strong>
+<span>An toàn</span>
+</div>
+
+</div>
+
+
+
+<div class="equipment-grid">
+
+{% for e in equipments %}
+
+<div class="equipment-card">
+
+<div class="equipment-card-header">
+
+<div class="equipment-icon">
+
+<i class="fa-solid fa-microscope"></i>
+
+</div>
+
+<div>
+
+<h3>{{e.name}}</h3>
+
+<span class="equipment-label">
+Thiết bị phòng thí nghiệm
+</span>
+
+</div>
+
+</div>
+
+
+
+<div class="equipment-section">
+
+<h5>
+
+<i class="fa-solid fa-gear"></i>
+
+Nguyên lý hoạt động
+
+</h5>
+
+<p>{{e.principle}}</p>
+
+</div>
+
+
+
+<div class="equipment-section">
+
+<h5>
+
+<i class="fa-solid fa-flask"></i>
+
+Công dụng
+
+</h5>
+
+<p>{{e.usage}}</p>
+
+</div>
+
+
+
+<div class="equipment-section">
+
+<h5>
+
+<i class="fa-solid fa-ruler-combined"></i>
+
+Thông số kỹ thuật
+
+</h5>
+
+<p>{{e.specifications}}</p>
+
+</div>
+
+
+
+<div class="equipment-section">
+
+<h5>
+
+<i class="fa-solid fa-book-open"></i>
+
+Hướng dẫn sử dụng
+
+</h5>
+
+<p>{{e.instructions}}</p>
+
+</div>
+
+
+
+<div class="equipment-section safety">
+
+<h5>
+
+<i class="fa-solid fa-triangle-exclamation"></i>
+
+Lưu ý an toàn
+
+</h5>
+
+<p>{{e.safety}}</p>
+
+</div>
+
+</div>
+
+{% else %}
+
+<div class="equipment-empty">
+
+<i class="fa-solid fa-microscope"></i>
+
+<h2>Không tìm thấy thiết bị</h2>
+
+<p>
+Hiện chưa có dữ liệu phù hợp.
+</p>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+</div>
+
+</section>
+
+{% endblock %}
